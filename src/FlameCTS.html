@@ -3228,7 +3228,7 @@ function enquiryForm(e, presetCompany){
     {onSave:(mo)=>{
       const name = val({node:mo},'q-name'), det = val({node:mo},'q-det');
       if(!name || !det){ toast('Contact name and details are required.', true); return false; }
-      if(isNew){ S.meta.seq.en++; e.id = uid('en'); e.ref = 'ENQ-2026-'+String(S.meta.seq.en).padStart(3,'0'); e.bookingId = null; S.enquiries.push(e); }
+      if(isNew){ S.meta.seq.en++; e.id = uid('en'); e.ref = 'ENQ-'+todayISO().slice(0,4)+'-'+String(S.meta.seq.en).padStart(3,'0'); e.bookingId = null; S.enquiries.push(e); }
       e.date=val({node:mo},'q-date')||todayISO(); e.status=val({node:mo},'q-status'); e.name=name;
       e.company=val({node:mo},'q-co'); e.phone=val({node:mo},'q-ph'); e.email=val({node:mo},'q-em');
       e.equipmentId=val({node:mo},'q-eq'); e.details=det; e.notes=val({node:mo},'q-not');
@@ -3430,7 +3430,7 @@ function bookingForm(b, fromEnq, presetCompany){
       const co = val({node:mo},'b-co'); const st=val({node:mo},'b-st'), en=val({node:mo},'b-en');
       if(!co||!st||!en){ toast('Customer, start and end dates are required.', true); return false; }
       if(en < st){ toast('Rental end cannot be before start.', true); return false; }
-      if(isNew){ S.meta.seq.bk++; b.id=uid('bk'); b.ref='BK-2026-'+String(S.meta.seq.bk).padStart(3,'0'); b.createdAt=todayISO(); S.bookings.push(b);
+      if(isNew){ S.meta.seq.bk++; b.id=uid('bk'); b.ref='BK-'+todayISO().slice(0,4)+'-'+String(S.meta.seq.bk).padStart(3,'0'); b.createdAt=todayISO(); S.bookings.push(b);
         if(fromEnq){ fromEnq.status='Converted'; fromEnq.bookingId=b.id; } }
       b.company=co; b.contact=val({node:mo},'b-ct'); b.phone=val({node:mo},'b-ph'); b.equipmentId=val({node:mo},'b-eq');
       b.start=st; b.end=en; b.amount=numval({node:mo},'b-am'); b.fees=numval({node:mo},'b-fe');
@@ -6742,7 +6742,7 @@ function invoiceForm(v, fromBk, presetCompany){
       if(r1.error){ toast(r1.error, true); return false; }
       const r2 = readTxnSetBox('2', mcGroups);
       if(r2 && r2.error){ toast(r2.error, true); return false; }
-      if(isNew){ S.meta.seq.inv++; v.id=uid('inv'); v.no='INV-2026-'+String(S.meta.seq.inv).padStart(3,'0'); S.invoices.push(v); }
+      if(isNew){ S.meta.seq.inv++; v.id=uid('inv'); v.no='INV-'+String(val({node:mo},'i-dt')||todayISO()).slice(0,4)+'-'+String(S.meta.seq.inv).padStart(3,'0'); S.invoices.push(v); }
       v.date=val({node:mo},'i-dt');
       v.due=v.date; // Due date is always the invoice date -- there is no separate due-date field.
       v.customer=cu; v.attn=val({node:mo},'i-at'); v.items=ok; v.notes=val({node:mo},'i-no');
@@ -6994,6 +6994,26 @@ const DEFAULT_QTN_TERMS = [
   "Any repair cost arising due to misuse, negligence, or improper handling of the vehicle shall be compensated by the consumer.",
   "The maximum permitted vehicle usage is 80 kilometres per 24 hours. Any additional kilometres beyond this limit will be charged at QAR 0.50 per kilometre."
 ];
+// Keeps every running-number counter at or above the highest number already
+// used for that kind of document (only the last group of digits counts, and
+// numbers over 99999 are ignored as typing slips).
+function syncSeqCounters(){
+  if(!S || !S.meta) return false;
+  const tail = v => { const m = /(\d+)\s*$/.exec(String(v||'')); const n = m ? +m[1] : 0; return n < 100000 ? n : 0; };
+  const mx = (arr, f) => (arr||[]).reduce((a,x)=>Math.max(a, tail(f(x))), 0);
+  const want = {
+    en: mx(S.enquiries, x=>x.ref), bk: mx(S.bookings, x=>x.ref),
+    txn: mx(S.transactions, x=>/^TXN-/.test(x.ref||'')?x.ref:''),
+    inv: mx(S.invoices, x=>x.no),
+    rv: mx(S.vouchers, x=>/^RV-/.test(x.no||'')?x.no:''), pv: mx(S.vouchers, x=>/^PV-/.test(x.no||'')?x.no:''),
+    qtn: mx(S.quotations, x=>!x.sample?x.no:''), qsmp: mx(S.quotations, x=>x.sample?x.no:''),
+    adv: mx(S.advances, x=>x.no)
+  };
+  if(!S.meta.seq) S.meta.seq = {};
+  let changed = false;
+  Object.keys(want).forEach(k=>{ if(want[k] > (+S.meta.seq[k]||0)){ S.meta.seq[k] = want[k]; changed = true; } });
+  return changed;
+}
 function qtnTerms(q){ return Array.isArray(q.terms) ? q.terms : DEFAULT_QTN_TERMS; }
 // How a quotation line's period reads, on the form and when printed. The saved
 // value stays Day / Month / Year so older quotations keep working.
@@ -7926,7 +7946,7 @@ function voucherForm(kind, pickedInvId, editV){
       const am = round2(r1.amount + (r2?r2.amount:0));
       const pa = pickedInv.customer, de = 'Against invoice '+pickedInv.no;
       S.meta.seq.rv++;
-      const v = {id:uid('v'), no:'RV-2026-'+String(S.meta.seq.rv).padStart(3,'0'), kind:'RV',
+      const v = {id:uid('v'), no:'RV-'+String(val({node:mo},'w-dt')||todayISO()).slice(0,4)+'-'+String(S.meta.seq.rv).padStart(3,'0'), kind:'RV',
         date:val({node:mo},'w-dt')||todayISO(), party:pa, amount:am, method:r1.method, desc:de,
         bookingId:pickedInv.bookingId||null, invoiceId:pickedInv.id,
         // Receipt vouchers no longer offer "Attach company seal / Attach
@@ -8006,7 +8026,7 @@ function voucherForm(kind, pickedInvId, editV){
         return editV;
       }
       S.meta.seq.pv++;
-      const v = {id:uid('v'), no:'PV-2026-'+String(S.meta.seq.pv).padStart(3,'0'), kind:'PV',
+      const v = {id:uid('v'), no:'PV-'+String(val({node:mo},'w-dt')||todayISO()).slice(0,4)+'-'+String(S.meta.seq.pv).padStart(3,'0'), kind:'PV',
         date:val({node:mo},'w-dt')||todayISO(), party:pa, amount:am, method:r1.method,
         // Payment vouchers no longer offer "Attach company seal / Attach
         // Stanly Sign when printed" at creation time (removed from the
@@ -9564,6 +9584,7 @@ async function boot(){
     if(!S.timesheets) S.timesheets = [];
     if(!S.advances) S.advances = [];
     if(!S.coverLetters) S.coverLetters = [];
+    if(S.meta && syncSeqCounters()) save();
     // Stan's Road Work Support Vehicle cover letter (29/11/2026), added once.
     if(S.meta && !S.meta.covSamplesV2){
       if(!S.coverLetters.find(c=>c.id==='cvsmp_rsv')) S.coverLetters.push({id:'cvsmp_rsv', created:'2026-11-29T20:15:04Z', body:"Dear Sir/Madam,\n\nThank you for your inquiry regarding the supply of a Road Work Support Vehicle with Driver and Fuel.\n\nPlease find our quotation attached. It includes our rates, the terms and conditions, and the details of the vehicle we propose to supply.\nWe are confident that our vehicle and services will meet your project requirements. We are ready to mobilize as soon as we receive confirmation.\nPlease issue the Local Purchase Order (LPO) at your earliest convenience so we can start the work without delay.\n\nIf you have any questions or need anything else, please contact us. We look forward to working with you.\n\nThank you for considering us."});
