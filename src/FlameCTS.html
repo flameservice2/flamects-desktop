@@ -6885,7 +6885,10 @@ function quotationForm(q, presetCompany, opts){
     '<div class="f qtnf"><label>Line items</label><div class="tiny" style="display:grid;grid-template-columns:1fr 56px 72px 66px 90px;gap:7px;margin-bottom:3px"><span></span><span>Qty</span><span>Period</span><span>Duration</span><span>Rate</span></div><div id="q-items"></div><button class="btn sm" type="button" id="q-add">+ Add line</button></div>'+
     '<div class="frow" style="gap:12px;align-items:start">'+
       '<div><div class="f qtnf" style="margin-bottom:0"><label style="display:flex;align-items:center;gap:7px;text-transform:none;font-size:13px"><input type="checkbox" id="q-seal" style="width:auto"'+(q.attachSeal?' checked':'')+'> Attach company seal when printed</label></div>'+
-      '<div class="f qtnf" style="margin-bottom:0;margin-top:6px"><label style="display:flex;align-items:center;gap:7px;text-transform:none;font-size:13px"><input type="checkbox" id="q-sign" style="width:auto"'+(q.attachSign?' checked':'')+'> Attach Stanly Sign when printed</label></div></div>'+
+      '<div class="f qtnf" style="margin-bottom:0;margin-top:6px"><label style="display:flex;align-items:center;gap:7px;text-transform:none;font-size:13px"><input type="checkbox" id="q-sign" style="width:auto"'+(q.attachSign?' checked':'')+'> Attach Stanly Sign when printed</label></div>'+
+      '<div class="f qtnf" style="margin-bottom:0;margin-top:6px"><label style="display:flex;align-items:center;gap:7px;text-transform:none;font-size:13px"><input type="checkbox" id="q-hidetot" style="width:auto"'+(q.hideTotal?' checked':'')+'> Hide the Total when printed</label></div>'+
+      '<div class="f qtnf" style="margin-bottom:0;margin-top:6px"><label style="display:flex;align-items:center;gap:7px;text-transform:none;font-size:13px"><input type="checkbox" id="q-boldveh" style="width:auto"'+(q.boldItems?' checked':'')+'> Bold &amp; underline the vehicle details when printed</label></div>'+
+    '</div>'+
       '<div class="f qtnf"><label>Notes / terms</label><textarea id="q-no" rows="3" placeholder="One point per line — press Enter for a new line">'+esc(q.notes||'')+'</textarea></div>'+
     '</div>'+
     '<div class="f qtnf"><label>Terms and Conditions <span class="tiny" style="text-transform:none;letter-spacing:normal">· one point per line, printed as a list</span></label><textarea id="q-tc" rows="9" style="font-size:12.5px;line-height:1.45">'+esc(qtnTerms(q).join('\n'))+'</textarea></div>',
@@ -6916,6 +6919,8 @@ function quotationForm(q, presetCompany, opts){
       q.terms=(mo.querySelector('#q-tc').value||'').split('\n').map(x=>x.trim()).filter(Boolean);
       q.attachSeal = mo.querySelector('#q-seal').checked;
       q.attachSign = mo.querySelector('#q-sign').checked;
+      q.hideTotal = mo.querySelector('#q-hidetot').checked;
+      q.boldItems = mo.querySelector('#q-boldveh').checked;
       if(isSample) q.title = (mo.querySelector('#q-ti').value||'').trim();
       logAudit(isNew?'Quotation created':'Quotation updated', q.no+' · '+q.company); save(); render();
       toast('Quotation '+q.no+' saved.');
@@ -6986,13 +6991,15 @@ const DEFAULT_QTN_TERMS = [
 function qtnTerms(q){ return Array.isArray(q.terms) ? q.terms : DEFAULT_QTN_TERMS; }
 function printQuotation(q, opts){
   const tot = q.items.reduce((a,i)=>a+i.qty*(i.days||1)*i.rate,0);
+  // Per-quotation print options (ticked on the quotation form).
+  const qtnDesc = i => q.boldItems ? '<b style="text-decoration:underline">'+esc(i.desc)+'</b>' : esc(i.desc);
   printDoc('<div class="doc qtnp">'+
     letterBandTop()+
     '<div class="doc-title" style="text-align:right;margin:0 0 16px"><b>QUOTATION</b><div>'+esc(q.no)+'</div><div>Date: '+fdate(q.date)+'</div></div>'+
     '<p style="margin:16px 0"><b>Quotation for:</b> '+esc(q.company)+(q.attn?' — Attn: '+esc(q.attn):'')+'</p>'+
     '<table><tr><th style="width:48%">Description</th><th style="text-align:center">Qty</th><th style="text-align:center">Period</th><th style="text-align:center">Rate</th><th style="text-align:center">Duration</th><th style="text-align:center">Total Amount ('+CUR+')</th></tr>'+
-    q.items.map(i=>{ const ip = Array.isArray(i.period) ? i.period : (i.period ? [i.period] : ['Day']); if(!(i.rate>0)) return '<tr><td>'+esc(i.desc)+'</td><td></td><td></td><td></td><td></td><td></td></tr>'; return '<tr><td>'+esc(i.desc)+'</td><td style="text-align:center">'+i.qty+'</td><td style="text-align:center">'+esc(ip.join(' / '))+'</td><td style="text-align:center">'+Math.round(i.rate||0).toLocaleString('en-QA')+'</td><td style="text-align:center">'+(i.days||1)+'</td><td style="text-align:center">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>'; }).join('')+
-    '<tr><td colspan="5" class="r"><b>Total</b></td><td style="text-align:center"><b>'+fmt(tot)+'</b></td></tr></table>'+
+    q.items.map(i=>{ const ip = Array.isArray(i.period) ? i.period : (i.period ? [i.period] : ['Day']); if(!(i.rate>0)) return '<tr><td>'+qtnDesc(i)+'</td><td></td><td></td><td></td><td></td><td></td></tr>'; return '<tr><td>'+qtnDesc(i)+'</td><td style="text-align:center">'+i.qty+'</td><td style="text-align:center">'+esc(ip.join(' / '))+'</td><td style="text-align:center">'+Math.round(i.rate||0).toLocaleString('en-QA')+'</td><td style="text-align:center">'+(i.days||1)+'</td><td style="text-align:center">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>'; }).join('')+
+    (q.hideTotal ? '' : '<tr><td colspan="5" class="r"><b>Total</b></td><td style="text-align:center"><b>'+fmt(tot)+'</b></td></tr>')+'</table>'+
     (q.notes?'<div style="margin:18px 0"><p style="font-size:11.5px;white-space:pre-line;margin:0">'+esc(q.notes)+'</p></div>':'')+
     '<div style="margin-top:22px;font-size:10.5px;line-height:1.5">'+
       '<div style="font-weight:700;margin-bottom:6px;font-size:11.5px">Terms and Conditions</div>'+
