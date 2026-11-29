@@ -2280,6 +2280,7 @@ const ICONS = {
   mc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/><path d="M11.5 13h6M11.5 16.5h4"/></svg>',
   tsheet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   lhead:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 17h16M8 12h8"/></svg>',
+  cover:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   adv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>',
   fuel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 22V4a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v18"/><path d="M3 10h9"/><path d="M14 8.5l3 2v7a1.5 1.5 0 0 0 3 0V10a2 2 0 0 0-.6-1.4L17 6.2"/><path d="M2 22h13"/></svg>'
 };
@@ -2294,6 +2295,9 @@ const NAV = [
   {id:'quotations', t:'Quotations', ic:'qtn'},
   {id:'quotations', sub:'sample', t:'Sample'},
   {id:'quotations', sub:'previous', t:'Previous'},
+  {id:'coverletter', t:'Cover Letter', ic:'cover'},
+  {id:'coverletter', sub:'sample', t:'Sample'},
+  {id:'coverletter', sub:'previous', t:'Previous'},
   {id:'invoices', t:'Invoices', ic:'inv'},
   {id:'receipts', t:'Receipt', ic:'rcpt'},
   {id:'payments', t:'Payment', ic:'pay'},
@@ -2344,10 +2348,10 @@ function buildNav(){
     : n.sub
       // Sub-sections (e.g. Quotations -> Sample / Previous) open their
       // parent page on that tab.
-      ? '<button class="nav-item nav-sub'+(PAGE===n.id&&(n.id==='advance'?advTab:qtTab)===n.sub?' on':'')+'" data-nav="'+n.id+'" data-sub="'+n.sub+'">'+esc(n.t)+'</button>'
+      ? '<button class="nav-item nav-sub'+(PAGE===n.id&&(n.id==='advance'?advTab:n.id==='coverletter'?cvTab:qtTab)===n.sub?' on':'')+'" data-nav="'+n.id+'" data-sub="'+n.sub+'">'+esc(n.t)+'</button>'
       : '<button class="nav-item'+(PAGE===n.id?' on':'')+'" data-nav="'+n.id+'">'+ICONS[n.ic]+esc(n.t)+'</button>'
   ).join('');
-  $$('#nav-list [data-nav]').forEach(b => b.onclick = ()=>{ if(b.dataset.nav==='quotations') qtTab = b.dataset.sub || 'previous'; if(b.dataset.nav==='advance' && b.dataset.sub) advTab = b.dataset.sub; nav(b.dataset.nav); });
+  $$('#nav-list [data-nav]').forEach(b => b.onclick = ()=>{ if(b.dataset.nav==='quotations') qtTab = b.dataset.sub || 'previous'; if(b.dataset.nav==='advance' && b.dataset.sub) advTab = b.dataset.sub; if(b.dataset.nav==='coverletter') cvTab = b.dataset.sub || 'previous'; nav(b.dataset.nav); });
   $('#side-user').innerHTML = '<b>'+esc(u.name)+'</b><span>'+esc(u.role)+' · '+esc(u.title||'')+'</span>'+
     '<button id="btn-messages">✉ Messages'+(unreadMessageCount()?' <span class="chip c-fire" style="margin-left:4px">'+unreadMessageCount()+'</span>':'')+'</button>'+
     '<button id="btn-logout">Sign out</button>';
@@ -2781,7 +2785,7 @@ function render(){
   $('#main').classList.toggle('page-wide', PAGE==='ledger' || PAGE==='fuel' || PAGE==='timesheet');
   const fn = ({dashboard:rDashboard, enquiries:rEnquiries, bookings:rBookings, contacts:rContacts,
     ledger:rLedger, trialbalance:rTrialBalance, detailedtb:rDetailedTrialBalance, tbchart:rTBChartOfAccounts, placcount:rProfitLossAccount, cashflow:rCashFlow, arcostcentre:rReceivableAging, plsummary:rPLSummary, costexpense:rCostExpenseReports, quotations:rQuotations, invoices:rInvoices, receipts:rReceipts, payments:rPayments, balancesheet:rBalanceSheet,
-    followups:rFollowups, reminders:rReminders, users:rUsers, settings:rSettings, mastercode:rMasterCode, masteredit:rMasterEdit, pendingapproval:rPendingApproval, fuel:rFuel, timesheet:rTimeSheet, letterhead:rLetterHead, advance:rAdvance})[PAGE] || rDashboard;
+    followups:rFollowups, reminders:rReminders, users:rUsers, settings:rSettings, mastercode:rMasterCode, masteredit:rMasterEdit, pendingapproval:rPendingApproval, fuel:rFuel, timesheet:rTimeSheet, letterhead:rLetterHead, advance:rAdvance, coverletter:rCoverLetter})[PAGE] || rDashboard;
   fn($('#main'));
   populateCustomerDatalist();
 }
@@ -7180,6 +7184,176 @@ function rLetterHead(m){
     confirmDlg('Clear the letter and start with a blank sheet?', reset);
   };
 }
+/* ---------------- COVER LETTER ---------------- */
+// General / Cover Letter: letters sent with a quotation, printed on the same
+// letter head as Letter Head (header band, Ref/Date line, watermark, footer).
+// Like Quotations it has two sections: Sample (ready-made letters kept as
+// templates, "Use" starts a new letter from one, and more can be added) and
+// Previous (every cover letter actually issued). Kept in S.coverLetters; a
+// sample is a letter with sample:true. Numbers: COV-DD-MM-YYYY-NNN.
+let cvTab = 'previous';
+const CV_DEFAULT_BODY = 'Dear Sir/Madam,\n\n'+
+  'With reference to your enquiry, we are pleased to submit herewith our quotation for your kind consideration.\n\n'+
+  'All rates, terms and conditions are detailed in the attached quotation. We assure you of our best service and timely support at all times.\n\n'+
+  'Should you require any further information or clarification, please feel free to contact us.\n\n'+
+  'We look forward to your valued order.';
+function cvSampleTitle(c){ return (c.title||'').trim() || (c.subject||'').trim() || c.no; }
+function cvFromSample(src, asSample){
+  const c = {date:todayISO(), company:src.company||'', attn:src.attn||'', subject:src.subject||'', body:src.body||'',
+    attachSeal:!!src.attachSeal, attachSign:!!src.attachSign, qtnId:'', qtnNo:''};
+  if(asSample){ c.sample = true; c.title = cvSampleTitle(src); }
+  return c;
+}
+// Name and title always print under "Yours faithfully"; the signature image
+// and the company seal only when ticked on the letter.
+function cvSigHTML(c){
+  return '<div class="lh-sig" style="padding-top:2mm">'+
+    '<div class="lh-sig-who">'+(c.attachSign?'<img src="'+SIGNATURE+'" alt="Signature">':'<div class="lh-sig-gap"></div>')+
+      '<div class="lh-sig-ln"><b>Stanly Varghese</b><br>Head of Finance</div></div>'+
+    (c.attachSeal?'<img class="lh-seal" src="'+SEAL+'" alt="Company Seal">':'')+
+  '</div>';
+}
+function coverLetterHTML(c){
+  const t = v => qtnText(v);
+  const body = String(c.body||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/[ \t]+/g,' ').trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  return '<div class="doc qtnp lhp">'+lhWatermark()+letterBandTop()+
+    lhMetaHTML({ref:c.sample?'':(c.no||''), date:fdate(c.date||todayISO())}, false)+
+    '<div class="lh-main"><div class="lh-body" style="border-left:0;padding-left:2mm">'+
+      '<div style="margin:0 0 12px">To,<br><b>'+esc(t(c.company)||'—')+'</b>'+(t(c.attn)?'<br>Attn: '+esc(t(c.attn)):'')+'</div>'+
+      (t(c.subject)?'<div style="margin:0 0 14px"><b>Subject: <u>'+esc(t(c.subject))+'</u></b></div>':'')+
+      '<div style="white-space:pre-line">'+esc(body)+'</div>'+
+      '<div style="margin-top:16px">Yours faithfully,<br>For <b>'+esc(S.meta.company)+'</b></div>'+
+    '</div>'+cvSigHTML(c)+
+    (c.qtnNo?'<div style="padding:3mm 2mm 0;font-size:12px"><b>Encl:</b> Quotation '+esc(c.qtnNo)+'</div>':'')+
+    '</div>'+lhSwoosh()+letterBandFoot()+'</div>';
+}
+function printCoverLetter(c, opts){
+  if(!c) return;
+  return printDoc(coverLetterHTML(c), false, Object.assign({onePage:true}, opts||{}));
+}
+function rCoverLetter(m){
+  if(!S.coverLetters) S.coverLetters = [];
+  if(cvTab!=='sample' && cvTab!=='previous') cvTab = 'previous';
+  const edit = can('coverletter','edit');
+  const isSample = cvTab==='sample';
+  m.innerHTML = pageHead('General','Cover Letter',
+    edit?'<button class="btn fire" id="cv-new">'+(isSample?'+ Add sample cover letter':'+ Create cover letter')+'</button>':'')+
+  '<div class="tabs">'+[['sample','Sample'],['previous','Previous']].map(t=>
+    '<button class="tab'+(cvTab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+
+  '<div id="cv-body"></div>';
+  $$('.tabs .tab',m).forEach(b=>b.onclick=()=>{ cvTab=b.dataset.t; render(); });
+  const nb = $('#cv-new'); if(nb) nb.onclick = ()=>coverLetterForm(null, {sample:isSample});
+  const host = $('#cv-body');
+  const list = S.coverLetters.filter(c=>!!c.sample===isSample).sort((a,b)=>isSample
+    ? cvSampleTitle(a).localeCompare(cvSampleTitle(b))
+    : String(b.date||'').localeCompare(String(a.date||'')) || String(b.no||'').localeCompare(String(a.no||''), undefined, {numeric:true}));
+  const rows = list.map(c=>'<tr class="row">'+
+    (isSample
+      ? '<td><b>'+esc(cvSampleTitle(c))+'</b>'+(c.subject?'<div class="tiny">Subject: '+esc(c.subject)+'</div>':'')+'</td>'
+      : '<td><b>'+esc(c.no)+'</b><div class="tiny">'+fdate(c.date)+'</div></td>'+
+        '<td>'+esc(c.company||'—')+(c.attn?'<div class="tiny">Attn: '+esc(c.attn)+'</div>':'')+'</td>'+
+        '<td>'+esc(c.subject||'—')+'</td><td>'+esc(c.qtnNo||'—')+'</td>')+
+    '<td style="white-space:nowrap">'+
+    (isSample&&edit?'<button class="btn sm fire" data-cvuse="'+c.id+'" title="Start a new cover letter from this sample">Use</button> ':'')+
+    '<button class="btn sm" data-cvpr="'+c.id+'">Print / PDF</button> '+
+    (edit?'<button class="btn sm" data-cved="'+c.id+'">Edit</button> ':'')+
+    (!isSample&&edit?'<button class="btn sm" data-cvsmp="'+c.id+'" title="Keep a copy of this letter in Sample">Save as sample</button> ':'')+
+    (edit?'<button class="btn sm danger" data-cvdel="'+c.id+'">Delete</button>':'')+'</td></tr>').join('');
+  host.innerHTML = isSample
+    ? tbl(['Sample',''], rows || emptyRow(2, 'Add a sample cover letter, or use "Save as sample" on a previous one, to reuse its wording.'))
+    : tbl(['Cover Letter No','To','Subject','Quotation',''], rows || emptyRow(5, edit?'Press "+ Create cover letter", or "Use" a sample.':'No cover letters yet.'));
+  const find = id => S.coverLetters.find(c=>c.id===id);
+  $$('[data-cvuse]',host).forEach(x=>x.onclick=()=>coverLetterForm(null, {prefill:cvFromSample(find(x.dataset.cvuse))}));
+  $$('[data-cvpr]',host).forEach(x=>x.onclick=()=>printCoverLetter(find(x.dataset.cvpr)));
+  $$('[data-cved]',host).forEach(x=>x.onclick=()=>coverLetterForm(find(x.dataset.cved)));
+  $$('[data-cvsmp]',host).forEach(x=>x.onclick=()=>{
+    const src = find(x.dataset.cvsmp); if(!src) return;
+    const smp = cvFromSample(src, true);
+    smp.company = ''; smp.attn = '';
+    if(!S.meta.seq) S.meta.seq = {};
+    S.meta.seq.cvsmp = (S.meta.seq.cvsmp||0)+1;
+    smp.id = uid('cov'); smp.no = 'SAMPLE-'+String(S.meta.seq.cvsmp).padStart(3,'0');
+    S.coverLetters.push(smp);
+    logAudit('Cover letter sample created', smp.no+' from '+src.no); save(); render();
+    toast(src.no+' saved as a sample.');
+  });
+  $$('[data-cvdel]',host).forEach(x=>x.onclick=()=>{
+    const c = find(x.dataset.cvdel); if(!c) return;
+    confirmDlg('Delete '+(c.sample?'sample "'+cvSampleTitle(c)+'"':'cover letter '+c.no+(c.company?' for '+c.company:''))+'? This cannot be undone.', ()=>{
+      S.coverLetters = S.coverLetters.filter(y=>y.id!==c.id);
+      logAudit('Cover letter deleted', (c.sample?cvSampleTitle(c):c.no)+(c.company?' · '+c.company:'')); save(); render();
+      toast(c.sample?'Sample deleted.':'Cover letter '+c.no+' deleted.');
+    });
+  });
+}
+function coverLetterForm(c, opts){
+  opts = opts || {};
+  const isNew = !c;
+  c = c || opts.prefill || {date:todayISO(), company:'', attn:'', subject:'Submission of Quotation', body:CV_DEFAULT_BODY, attachSeal:false, attachSign:false, qtnId:'', qtnNo:''};
+  if(isNew && opts.sample) c.sample = true;
+  const isSample = !!c.sample;
+  const qtns = (S.quotations||[]).filter(q=>!q.sample).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || String(b.no||'').localeCompare(String(a.no||''), undefined, {numeric:true}));
+  const chk = (id, on, label)=>'<div class="f" style="margin-bottom:0;margin-top:6px"><label style="display:flex;align-items:center;gap:7px;text-transform:none;font-size:13px"><input type="checkbox" id="'+id+'" style="width:auto"'+(on?' checked':'')+'> '+label+'</label></div>';
+  const build = (mo)=>{
+    const g = id=>{ const e = mo.querySelector('#'+id); return e ? String(e.value||'').trim() : ''; };
+    const rec = isNew ? {id:uid('cov'), created:new Date().toISOString(), by:(currentUser()||{}).name||''} : c;
+    if(isSample){
+      const title = g('cv-ti');
+      if(!title){ toast('Give the sample a name, e.g. Quotation submission.', true); return false; }
+      rec.title = title; rec.sample = true;
+    } else {
+      if(!g('cv-dt')){ toast('Enter the date.', true); return false; }
+      if(!g('cv-co')){ toast('Enter who the letter is to.', true); return false; }
+      rec.date = g('cv-dt');
+      const qid = g('cv-q'), q = qtns.find(x=>x.id===qid);
+      rec.qtnId = q ? q.id : ''; rec.qtnNo = q ? q.no : '';
+    }
+    if(!mo.querySelector('#cv-bd').value.trim()){ toast('Type the letter text.', true); return false; }
+    Object.assign(rec, {company:g('cv-co'), attn:g('cv-at'), subject:g('cv-su'), body:mo.querySelector('#cv-bd').value.replace(/\s+$/,''),
+      attachSeal:!!mo.querySelector('#cv-seal').checked, attachSign:!!mo.querySelector('#cv-sign').checked});
+    if(isNew){
+      if(!S.meta.seq) S.meta.seq = {};
+      if(isSample){
+        S.meta.seq.cvsmp = (S.meta.seq.cvsmp||0)+1;
+        rec.no = 'SAMPLE-'+String(S.meta.seq.cvsmp).padStart(3,'0');
+      } else {
+        S.meta.seq.cov = (S.meta.seq.cov||0)+1;
+        const [yyyy, mo2, dd] = String(rec.date).split('-');
+        rec.no = 'COV-'+dd+'-'+mo2+'-'+yyyy+'-'+String(S.meta.seq.cov).padStart(3,'0');
+      }
+      S.coverLetters.push(rec);
+    }
+    logAudit(isSample?(isNew?'Cover letter sample added':'Cover letter sample edited'):(isNew?'Cover letter created':'Cover letter edited'),
+      (isSample?rec.title:rec.no+' · '+rec.company));
+    save(); render();
+    toast(isSample?'Sample saved.':'Cover letter '+rec.no+' saved.');
+    return rec;
+  };
+  const mm = modal(isNew?(isSample?'Add sample cover letter':'Create cover letter'):'Edit '+(isSample?'sample "'+cvSampleTitle(c)+'"':c.no),
+    (isSample?'<div class="f"><label>Sample name *</label><input id="cv-ti" placeholder="e.g. Quotation submission" value="'+esc(isNew?(c.title||''):cvSampleTitle(c))+'"></div>':
+      '<div class="frow" style="gap:12px"><div class="f"><label>Date *</label><input type="date" id="cv-dt" value="'+esc(c.date||todayISO())+'"></div>'+
+      '<div class="f"><label>For quotation (optional)</label><select id="cv-q"><option value="">— none —</option>'+
+        qtns.map(q=>'<option value="'+q.id+'"'+(c.qtnId===q.id?' selected':'')+'>'+esc(q.no)+(q.company?' · '+esc(q.company):'')+'</option>').join('')+'</select></div></div>')+
+    '<div class="frow" style="gap:12px"><div class="f"><label>To (company)'+(isSample?'':' *')+'</label><input id="cv-co" list="dl-customers" value="'+esc(c.company||'')+'"></div>'+
+    '<div class="f"><label>Attention</label><input id="cv-at" value="'+esc(c.attn||'')+'"></div></div>'+
+    '<div class="f"><label>Subject</label><input id="cv-su" placeholder="e.g. Submission of Quotation" value="'+esc(c.subject||'')+'"></div>'+
+    '<div class="f"><label>Letter text *</label><textarea id="cv-bd" rows="13" style="width:100%;resize:vertical;font:inherit;line-height:1.5">'+esc(c.body||'')+'</textarea>'+
+      '<div class="tiny">"To", the subject, "Yours faithfully" and the name under the signature are added when printed.</div></div>'+
+    chk('cv-seal', c.attachSeal, 'Attach company seal when printed')+
+    chk('cv-sign', c.attachSign, 'Attach Stanly Sign when printed'),
+    {saveLabel:isSample?'Save sample':'Save cover letter', extraLabel:'Save & print', wide:true,
+      onSave:(mo)=>build(mo)!==false,
+      onExtra:(mo)=>{ const r = build(mo); if(r===false) return false; printCoverLetter(r); }});
+  // Picking a quotation fills in who it is for and the subject line.
+  const qs = mm.node.querySelector('#cv-q');
+  if(qs) qs.onchange = ()=>{
+    const q = qtns.find(x=>x.id===qs.value); if(!q) return;
+    const co = mm.node.querySelector('#cv-co'), at = mm.node.querySelector('#cv-at'), su = mm.node.querySelector('#cv-su');
+    if(q.company) co.value = q.company;
+    if(q.attn) at.value = q.attn;
+    if(!su.value.trim() || /^submission of quotation/i.test(su.value.trim())) su.value = 'Submission of Quotation No. '+q.no;
+  };
+}
 // Share a quotation (Sample or Previous) on WhatsApp or by email. In the
 // desktop app the quotation is saved as a PDF in Documents\Flame CTS\
 // Quotations and that folder opens with the file selected, ready to drag
@@ -9478,6 +9652,26 @@ async function boot(){
     if(S.masterCodes && ensureReceiptLedgerCodes()) save();
     if(!S.timesheets) S.timesheets = [];
     if(!S.advances) S.advances = [];
+    if(!S.coverLetters) S.coverLetters = [];
+    // Starter cover letter sample, added once (fixed id; the meta flag stops
+    // a deleted sample from coming back).
+    if(S.meta && !S.meta.covSamplesV1){
+      if(!S.coverLetters.find(c=>c.id==='cvsmp_qtn')) S.coverLetters.push({id:'cvsmp_qtn', no:'SAMPLE-001', sample:true, title:'Quotation submission',
+        company:'', attn:'', subject:'Submission of Quotation', body:CV_DEFAULT_BODY, attachSeal:false, attachSign:false});
+      if(!S.meta.seq) S.meta.seq = {};
+      S.meta.seq.cvsmp = Math.max(S.meta.seq.cvsmp||0, 1);
+      S.meta.covSamplesV1 = true;
+      save();
+    }
+    // Stan's Road Work Support Vehicle cover letter (29/11/2026), added once.
+    if(S.meta && !S.meta.covSamplesV2){
+      if(!S.coverLetters.find(c=>c.id==='cvsmp_rsv')) S.coverLetters.push({id:'cvsmp_rsv', no:'SAMPLE-002', sample:true, title:'Road Work Support Vehicle with Driver and Fuel',
+        company:'', attn:'', subject:'Quotation for Road Work Support Vehicle with Driver and Fuel', body:"Dear Sir/Madam,\n\nThank you for your inquiry regarding the supply of a Road Work Support Vehicle with Driver and Fuel.\n\nPlease find our quotation attached. It includes our rates, the terms and conditions, and the details of the vehicle we propose to supply.\nWe are confident that our vehicle and services will meet your project requirements. We are ready to mobilize as soon as we receive confirmation.\nPlease issue the Local Purchase Order (LPO) at your earliest convenience so we can start the work without delay.\n\nIf you have any questions or need anything else, please contact us. We look forward to working with you.\n\nThank you for considering us.", attachSeal:false, attachSign:false});
+      if(!S.meta.seq) S.meta.seq = {};
+      S.meta.seq.cvsmp = Math.max(S.meta.seq.cvsmp||0, 2);
+      S.meta.covSamplesV2 = true;
+      save();
+    }
     if(!S.quotations) S.quotations = [];
     if(S.meta && S.meta.seq && S.meta.seq.qtn===undefined) S.meta.seq.qtn = 1;
     // Starter sample quotations (Quotations -> Sample), added once. Fixed
@@ -9533,6 +9727,9 @@ async function boot(){
       // Business / Letter Head -- same access as Quotations.
       if(S.perms.Manager && S.perms.Manager.letterhead===undefined) S.perms.Manager.letterhead = S.perms.Manager.quotations || 'edit';
       if(S.perms.Staff && S.perms.Staff.letterhead===undefined) S.perms.Staff.letterhead = S.perms.Staff.quotations || 'edit';
+      // General / Cover Letter -- same access as Quotations.
+      if(S.perms.Manager && S.perms.Manager.coverletter===undefined) S.perms.Manager.coverletter = S.perms.Manager.quotations || 'edit';
+      if(S.perms.Staff && S.perms.Staff.coverletter===undefined) S.perms.Staff.coverletter = S.perms.Staff.quotations || 'edit';
       // Business / Advance Payment -- same access as Payments.
       if(S.perms.Manager && S.perms.Manager.advance===undefined) S.perms.Manager.advance = S.perms.Manager.payments || 'edit';
       if(S.perms.Staff && S.perms.Staff.advance===undefined) S.perms.Staff.advance = S.perms.Staff.payments || 'view';
