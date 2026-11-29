@@ -1087,6 +1087,14 @@ table.tbl.mc-tbl td.mc-act .btn.sm{padding:3px 9px;font-size:11.5px}
   .doc table.ts-table tbody td{height:8mm}
   .doc th{background:#f3efe8;text-align:left;padding:7px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;border:2px solid #444;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .doc td{padding:7px 9px;border:2px solid #444}
+  /* Quotation line items: fixed column widths (the four small columns equal),
+     every line the same thickness, headings centred, cells centred vertically. */
+  .doc table.qtn-table{table-layout:fixed}
+  .doc table.qtn-table th,.doc table.qtn-table td{border:var(--qbw,1px) solid #333;vertical-align:middle;text-align:center;overflow-wrap:anywhere}
+  .doc table.qtn-table th{padding:8px 6px;letter-spacing:.04em}
+  .doc table.qtn-table td:first-child{text-align:left}
+  .doc table.qtn-table tr.qtn-tot td{text-align:center}
+  .doc table.qtn-table tr.qtn-tot td:first-child{text-align:right}
   .doc td.r,.doc th.r{text-align:right}
   .sig-row{display:flex;justify-content:space-between;margin-top:44px;position:relative}
   .sig{width:200px;border-top:1px solid #333;padding-top:5px;font-size:11.5px;text-align:center}
@@ -2526,7 +2534,7 @@ function printDoc(html, landscape, opts){
 const ONE_PAGE_MARGIN_MM = 8;
 async function fitPrintToOnePage(landscape){
   const doc = $('#print-area .doc'); if(!doc) return;
-  doc.style.zoom = '';
+  doc.style.zoom = ''; doc.style.removeProperty('--qbw');
   const mm = v => v*96/25.4;
   const css = [...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/@media\s+print/g,'@media all');
   const links = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>'<link rel="stylesheet" href="'+l.href+'">').join('');
@@ -2547,7 +2555,11 @@ async function fitPrintToOnePage(landscape){
     // not shrink in proportion -- search for the largest zoom that fits.
     let lo = 0.3, hi = 1;
     for(let i=0;i<10;i++){ const mid = (lo+hi)/2; if(heightAt(mid) <= avail) lo = mid; else hi = mid; }
-    doc.style.zoom = String(Math.floor(lo*1000)/1000);
+    const z = Math.floor(lo*1000)/1000;
+    doc.style.zoom = String(z);
+    // Keep table lines exactly one printed pixel after zooming, so every line
+    // comes out the same thickness instead of some thick and some thin.
+    doc.style.setProperty('--qbw', (1/z + 0.01).toFixed(3)+'px');
   }catch(e){ /* measuring failed -- print at full size */ }
   finally{ f.remove(); }
 }
@@ -6886,7 +6898,7 @@ function quotationForm(q, presetCompany, opts){
     '<div class="frow3" style="gap:12px"><div class="f qtnf"><label>Date</label><input type="date" id="q-dt" value="'+q.date+'"></div>'+
     '<div class="f qtnf"><label>Company name'+(isSample?'':' *')+'</label><input id="q-co" list="dl-customers" value="'+esc(q.company||'')+'"></div>'+
     '<div class="f qtnf"><label>Attention</label><input id="q-at" value="'+esc(q.attn||'')+'"></div></div>'+
-    '<div class="f qtnf"><label>Line items</label><div class="tiny" style="display:grid;grid-template-columns:1fr 56px 66px 72px 90px;gap:7px;margin-bottom:3px"><span></span><span>Qty</span><span>Duration</span><span>Period</span><span>Rate</span></div><div id="q-items"></div><button class="btn sm" type="button" id="q-add">+ Add line</button></div>'+
+    '<div class="f qtnf"><label>Line items</label><div class="tiny" style="display:grid;grid-template-columns:1fr 56px 104px 90px;gap:7px;margin-bottom:3px"><span></span><span>Qty</span><span>Period</span><span>Rate</span></div><div id="q-items"></div><button class="btn sm" type="button" id="q-add">+ Add line</button></div>'+
     '<div class="frow" style="gap:12px;align-items:start">'+
       '<div><div class="f qtnf" style="margin-bottom:0"><label style="display:flex;align-items:center;gap:7px;text-transform:none;font-size:13px"><input type="checkbox" id="q-seal" style="width:auto"'+(q.attachSeal?' checked':'')+'> Attach company seal when printed</label></div>'+
       '<div class="f qtnf" style="margin-bottom:0;margin-top:6px"><label style="display:flex;align-items:center;gap:7px;text-transform:none;font-size:13px"><input type="checkbox" id="q-sign" style="width:auto"'+(q.attachSign?' checked':'')+'> Attach Stanly Sign when printed</label></div>'+
@@ -6931,9 +6943,8 @@ function quotationForm(q, presetCompany, opts){
     }});
   // Period is a single dropdown (Day / Month / Year), styled and sized the
   // same plain-input way as the Qty box next to it -- not a tick group.
-  // Duration is a plain manual number box (not a 99-option dropdown) whose
-  // min/max is enforced by whichever Period unit is selected: Day allows
-  // 1-99, Month 1-12, Year 1-5.
+  // There is no Duration box any more (line total = Qty x Rate); a duration
+  // saved on an older quotation is kept so its total does not change.
   const PERIOD_UNITS = ['Day','Month','Year'];
   const PERIOD_MAX = {Day:99, Month:12, Year:5};
   const normPeriod = (p)=>{ const arr = Array.isArray(p) ? p : (p?[p]:[]); const first = arr.filter(u=>PERIOD_MAX[u])[0]; return first || 'Day'; };
@@ -6942,32 +6953,19 @@ function quotationForm(q, presetCompany, opts){
     items[i].qty=+r.querySelector('.q').value||1;
     const picked = r.querySelector('.pu').value || 'Day';
     items[i].period = [picked];
-    const max = PERIOD_MAX[picked]||99;
-    items[i].days = Math.min(Math.max(+r.querySelector('.dy').value||1, 1), max);
+    items[i].days = items[i].days||1;
     items[i].rate=+r.querySelector('.r2').value||0;
   }); };
   const wireItems = ()=>{
     $$('#q-items .it').forEach(r=>{
-      const dyEl = r.querySelector('.dy'), puEl = r.querySelector('.pu');
-      const sync = ()=>{
-        const picked = puEl.value || 'Day';
-        const max = PERIOD_MAX[picked]||99;
-        dyEl.max = String(max);
-        if(+dyEl.value > max) dyEl.value = max;
-        if(+dyEl.value < 1) dyEl.value = 1;
-      };
-      puEl.addEventListener('change', sync);
     });
   };
   const drawItems = ()=>{
     $('#q-items').innerHTML = items.map((i,n)=>{
       const picked = normPeriod(i.period);
-      const max = PERIOD_MAX[picked]||99;
-      const dur = Math.min(Math.max(i.days||1, 1), max);
-      return '<div class="it" style="display:grid;grid-template-columns:1fr 56px 66px 72px 90px;gap:7px;margin-bottom:4px;align-items:center">'+
+      return '<div class="it" style="display:grid;grid-template-columns:1fr 56px 104px 90px;gap:7px;margin-bottom:4px;align-items:center">'+
       '<input class="d" placeholder="Description" value="'+esc(i.desc)+'"><input class="q" type="number" min="1" title="Qty" value="'+i.qty+'">'+
-      '<input class="dy" type="number" min="1" max="'+max+'" title="Duration ('+picked+' 1-'+max+')" value="'+dur+'">'+
-      '<select class="pu" title="Period">'+PERIOD_UNITS.map(u=>'<option value="'+u+'"'+(picked===u?' selected':'')+'>'+u+'</option>').join('')+'</select>'+
+      '<select class="pu" title="Period">'+PERIOD_UNITS.map(u=>'<option value="'+u+'"'+(picked===u?' selected':'')+'>'+qtnPeriodLabel(u)+'</option>').join('')+'</select>'+
       '<input class="r2" type="number" step="0.01" placeholder="Rate" value="'+i.rate+'"></div>';
     }).join('');
     wireItems();
@@ -6993,6 +6991,10 @@ const DEFAULT_QTN_TERMS = [
   "The maximum permitted vehicle usage is 80 kilometres per 24 hours. Any additional kilometres beyond this limit will be charged at QAR 0.50 per kilometre."
 ];
 function qtnTerms(q){ return Array.isArray(q.terms) ? q.terms : DEFAULT_QTN_TERMS; }
+// How a quotation line's period reads, on the form and when printed. The saved
+// value stays Day / Month / Year so older quotations keep working.
+const QTN_PERIOD_LABEL = {Day:'Per / Day', Month:'Per / Month', Year:'Per / Year'};
+const qtnPeriodLabel = u => QTN_PERIOD_LABEL[u] || u;
 // Every quotation prints from the one template below, so fonts and layout
 // match. These keep typed text in one format too: extra spaces removed, and
 // a bullet or number typed at the start of a term dropped (the list adds its own).
@@ -7006,9 +7008,10 @@ function printQuotation(q, opts){
     letterBandTop()+
     '<div class="doc-title" style="text-align:right;margin:0 0 16px"><b>QUOTATION</b><div>'+esc(q.no)+'</div><div>Date: '+fdate(q.date)+'</div></div>'+
     '<p style="margin:16px 0"><b>Quotation for:</b> '+esc(qtnText(q.company))+(qtnText(q.attn)?' — Attn: '+esc(qtnText(q.attn)):'')+'</p>'+
-    '<table><tr><th style="width:48%">Description</th><th style="text-align:center">Qty</th><th style="text-align:center">Duration</th><th style="text-align:center">Period</th><th style="text-align:center">Rate</th><th style="text-align:center">Total Amount ('+CUR+')</th></tr>'+
-    q.items.map(i=>{ const ip = Array.isArray(i.period) ? i.period : (i.period ? [i.period] : ['Day']); if(!(i.rate>0)) return '<tr><td>'+qtnDesc(i)+'</td><td></td><td></td><td></td><td></td><td></td></tr>'; return '<tr><td>'+qtnDesc(i)+'</td><td style="text-align:center">'+i.qty+'</td><td style="text-align:center">'+(i.days||1)+'</td><td style="text-align:center">'+esc(ip.join(' / '))+'</td><td style="text-align:center">'+Math.round(i.rate||0).toLocaleString('en-QA')+'</td><td style="text-align:center">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>'; }).join('')+
-    (q.hideTotal ? '' : '<tr><td colspan="5" class="r"><b>Total</b></td><td style="text-align:center"><b>'+fmt(tot)+'</b></td></tr>')+'</table>'+
+    '<table class="qtn-table"><colgroup><col style="width:42%"><col style="width:11%"><col style="width:15%"><col style="width:13%"><col style="width:19%"></colgroup>'+
+    '<tr><th>Description</th><th>Qty</th><th>Period</th><th>Rate</th><th>Total Amount ('+CUR+')</th></tr>'+
+    q.items.map(i=>{ const ip = Array.isArray(i.period) ? i.period : (i.period ? [i.period] : ['Day']); if(!(i.rate>0)) return '<tr><td>'+qtnDesc(i)+'</td><td></td><td></td><td></td><td></td></tr>'; return '<tr><td>'+qtnDesc(i)+'</td><td style="text-align:center">'+i.qty+'</td><td style="text-align:center">'+esc(ip.map(qtnPeriodLabel).join(', '))+'</td><td style="text-align:center">'+Math.round(i.rate||0).toLocaleString('en-QA')+'</td><td style="text-align:center">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>'; }).join('')+
+    (q.hideTotal ? '' : '<tr class="qtn-tot"><td colspan="4"><b>Total</b></td><td><b>'+fmt(tot)+'</b></td></tr>')+'</table>'+
     (q.notes?'<div style="margin:18px 0"><p style="font-size:11.5px;white-space:pre-line;margin:0">'+esc(String(q.notes).split('\n').map(qtnText).filter(Boolean).join('\n'))+'</p></div>':'')+
     '<div style="margin-top:22px;font-size:10.5px;line-height:1.5">'+
       '<div style="font-weight:700;margin-bottom:6px;font-size:11.5px">Terms and Conditions</div>'+
