@@ -7188,6 +7188,7 @@ function rLetterHead(m){
 // General / Cover Letter: a list of saved cover letter texts, kept so the
 // wording can be copied into an email or a letter. Each one is only its text;
 // View shows it with a Copy text button, and it can be edited or deleted.
+// Each has an editable Heading, listed under the Subject column.
 // Nothing here prints, is numbered or links to other pages. Kept in
 // S.coverLetters ({id, body}); older entries may also carry title/no fields.
 const CV_DEFAULT_BODY = 'Dear Sir/Madam,\n\n'+
@@ -7201,6 +7202,7 @@ function cvGist(body){
   const l = lines.find(x=>!/^(dear|to,?$|sub(ject)?\s*:)/i.test(x)) || lines[0] || '';
   return l.length > 90 ? l.slice(0, 87).replace(/\s+\S*$/,'')+'…' : l;
 }
+const cvHeading = c => String(c.heading||c.title||'').trim();
 async function copyText(text){
   try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
   const ta = document.createElement('textarea');
@@ -7212,7 +7214,7 @@ async function copyText(text){
 }
 function viewCoverLetter(c){
   if(!c) return;
-  const mm = modal('Cover letter',
+  const mm = modal(cvHeading(c)||'Cover letter',
     '<div style="white-space:pre-wrap;font-size:14px;line-height:1.6;background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;padding:14px 16px;max-height:60vh;overflow:auto;user-select:text">'+esc(c.body||'')+'</div>',
     {wide:true, saveLabel:'Copy text', onSave:()=>{
       copyText(c.body||'').then(ok=>toast(ok?'Copied. Paste it where you need it.':'Could not copy. Select the text and copy it instead.', !ok));
@@ -7229,18 +7231,18 @@ function rCoverLetter(m){
   const nb = $('#cv-new'); if(nb) nb.onclick = ()=>coverLetterForm(null);
   const host = $('#cv-body');
   const list = S.coverLetters.slice().sort((a,b)=>String(a.created||'').localeCompare(String(b.created||'')));
-  const rows = list.map(c=>'<tr class="row"><td>'+esc(cvGist(c.body)||'—')+'</td>'+
+  const rows = list.map(c=>'<tr class="row"><td>'+(cvHeading(c)?'<b>'+esc(cvHeading(c))+'</b><div class="tiny">'+esc(cvGist(c.body))+'</div>':esc(cvGist(c.body)||'—'))+'</td>'+
     '<td style="white-space:nowrap;width:1%">'+
     '<button class="btn sm" data-cvview="'+c.id+'">View</button> '+
     (edit?'<button class="btn sm" data-cved="'+c.id+'">Edit</button> ':'')+
     (edit?'<button class="btn sm danger" data-cvdel="'+c.id+'">Delete</button>':'')+'</td></tr>').join('');
-  host.innerHTML = tbl(['Cover letter',''], rows || emptyRow(2, edit?'Press "+ Add cover letter" to save one.':'No cover letters saved yet.'));
+  host.innerHTML = tbl(['Subject',''], rows || emptyRow(2, edit?'Press "+ Add cover letter" to save one.':'No cover letters saved yet.'));
   const find = id => S.coverLetters.find(c=>c.id===id);
   $$('[data-cvview]',host).forEach(x=>x.onclick=()=>viewCoverLetter(find(x.dataset.cvview)));
   $$('[data-cved]',host).forEach(x=>x.onclick=()=>coverLetterForm(find(x.dataset.cved)));
   $$('[data-cvdel]',host).forEach(x=>x.onclick=()=>{
     const c = find(x.dataset.cvdel); if(!c) return;
-    confirmDlg('Delete this cover letter? "'+cvGist(c.body)+'" This cannot be undone.', ()=>{
+    confirmDlg('Delete this cover letter? "'+(cvHeading(c)||cvGist(c.body))+'" This cannot be undone.', ()=>{
       S.coverLetters = S.coverLetters.filter(y=>y.id!==c.id);
       logAudit('Cover letter deleted', cvGist(c.body)); save(); render();
       toast('Cover letter deleted.');
@@ -7250,14 +7252,16 @@ function rCoverLetter(m){
 function coverLetterForm(c){
   const isNew = !c;
   modal(isNew?'Add cover letter':'Edit cover letter',
+    '<div class="f"><label>Heading</label><input id="cv-hd" placeholder="e.g. Road Work Support Vehicle with Driver and Fuel" value="'+esc(c?cvHeading(c):'')+'"></div>'+
     '<div class="f"><label>Letter text *</label><textarea id="cv-bd" rows="18" style="width:100%;resize:vertical;font:inherit;line-height:1.5">'+esc(c?c.body||'':'')+'</textarea></div>',
     {saveLabel:'Save', wide:true, onSave:(mo)=>{
       const body = mo.querySelector('#cv-bd').value.replace(/\s+$/,'');
       if(!body.trim()){ toast('Type the letter text.', true); return false; }
       const rec = isNew ? {id:uid('cov'), created:new Date().toISOString(), by:(currentUser()||{}).name||''} : c;
       rec.body = body;
+      rec.heading = mo.querySelector('#cv-hd').value.replace(/\s+/g,' ').trim();
       if(isNew) S.coverLetters.push(rec);
-      logAudit(isNew?'Cover letter added':'Cover letter edited', cvGist(body)); save(); render();
+      logAudit(isNew?'Cover letter added':'Cover letter edited', rec.heading||cvGist(body)); save(); render();
       toast('Cover letter saved.');
     }});
 }
@@ -9571,6 +9575,13 @@ async function boot(){
     if(S.meta && !S.meta.covCleanV3){
       S.coverLetters = S.coverLetters.filter(c=>!(c.id==='cvsmp_qtn' && c.body===CV_DEFAULT_BODY));
       S.meta.covCleanV3 = true;
+      save();
+    }
+    // Headings came in 1.70.0: give Stan's first letter its heading once.
+    if(S.meta && !S.meta.covHeadV4){
+      const r = S.coverLetters.find(c=>c.id==='cvsmp_rsv');
+      if(r && !String(r.heading||'').trim()) r.heading = 'Road Work Support Vehicle with Driver and Fuel';
+      S.meta.covHeadV4 = true;
       save();
     }
     if(!S.quotations) S.quotations = [];
