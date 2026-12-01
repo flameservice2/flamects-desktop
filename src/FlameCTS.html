@@ -1052,6 +1052,7 @@ table.tbl.mc-tbl td.mc-act .btn.sm{padding:3px 9px;font-size:11.5px}
 
 /* ---------- Print ---------- */
 #print-area{display:none}
+.pframe{display:none}
 @media print{
   body>*{display:none!important}
   body{background:#fff}
@@ -1065,6 +1066,17 @@ table.tbl.mc-tbl td.mc-act .btn.sm{padding:3px 9px;font-size:11.5px}
      the footer grows to fill the page). */
   .doc.pinfoot{display:flex;flex-direction:column;min-height:277mm;padding:0}
   .doc.pinfoot>.pin-gap{flex-grow:1;flex-shrink:0}
+  /* Page frame (invoices): a thin brand-orange line close to the paper edge
+     with a fine dark line just inside it and small orange corner marks. It
+     is fixed to the page, so it stays full size when the document is
+     zoomed down to fit and repeats if a document ever runs to a second
+     page. The page margin for framed documents is PFRAME_MARGIN_MM. */
+  .pframe{display:block;position:fixed;left:0;top:0;right:0;bottom:0;border:1.4px solid #e8611f;pointer-events:none;z-index:0}
+  .pframe::before{content:'';position:absolute;left:1.3mm;top:1.3mm;right:1.3mm;bottom:1.3mm;border:.6px solid #3a2a1f}
+  .pframe .pf-c{position:absolute;width:3.2mm;height:3.2mm;background:#e8611f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pframe .pf-c.tl{left:-.8mm;top:-.8mm} .pframe .pf-c.tr{right:-.8mm;top:-.8mm}
+  .pframe .pf-c.bl{left:-.8mm;bottom:-.8mm} .pframe .pf-c.br{right:-.8mm;bottom:-.8mm}
+  .doc.pinfoot.framed{max-width:none;min-height:283mm;padding:4mm 4.5mm}
   .doc.lhp .lh-wm{position:absolute;left:50%;top:50%;width:105mm;transform:translate(-50%,-50%);opacity:.09;pointer-events:none;z-index:0}
   .doc.lhp>*:not(.lh-wm){position:relative;z-index:1}
   .doc.lhp .lh-main{flex:1 1 auto}
@@ -1099,6 +1111,7 @@ table.tbl.mc-tbl td.mc-act .btn.sm{padding:3px 9px;font-size:11.5px}
   .doc td{padding:7px 9px;border:2px solid #444}
   /* Quotation line items: fixed column widths (the four small columns equal),
      every line the same thickness, headings centred, cells centred vertically. */
+  .doc table.inv-table th,.doc table.inv-table td{border:var(--qbw,1px) solid #333}
   .doc table.inv-table th{text-align:center;vertical-align:middle}
   .doc table.inv-table td{vertical-align:middle}
   .doc table.inv-table td.c{text-align:center}
@@ -2530,16 +2543,17 @@ function sealCheckboxHTML(id, checked){
 }
 function printDoc(html, landscape, opts){
   $('#print-area').innerHTML = html;
+  const marg = (opts && opts.margin) || ONE_PAGE_MARGIN_MM;
   let sty = $('#print-orientation');
   if(landscape){
     if(!sty){ sty = document.createElement('style'); sty.id = 'print-orientation'; document.head.appendChild(sty); }
-    sty.textContent = '@page{size:A4 landscape;margin:'+ONE_PAGE_MARGIN_MM+'mm}';
+    sty.textContent = '@page{size:A4 landscape;margin:'+marg+'mm}';
   } else if(opts && opts.onePage){
     if(!sty){ sty = document.createElement('style'); sty.id = 'print-orientation'; document.head.appendChild(sty); }
-    sty.textContent = '@page{size:A4 portrait;margin:'+ONE_PAGE_MARGIN_MM+'mm}';
+    sty.textContent = '@page{size:A4 portrait;margin:'+marg+'mm}';
   } else if(sty){ sty.remove(); }
-  if(opts && opts.noPrint) return opts.onePage ? fitPrintToOnePage(!!landscape) : Promise.resolve();
-  if(opts && opts.onePage) return fitPrintToOnePage(!!landscape).then(()=>setTimeout(()=>window.print(), 60));
+  if(opts && opts.noPrint) return opts.onePage ? fitPrintToOnePage(!!landscape, marg) : Promise.resolve();
+  if(opts && opts.onePage) return fitPrintToOnePage(!!landscape, marg).then(()=>setTimeout(()=>window.print(), 60));
   setTimeout(()=>window.print(), 60);
   return Promise.resolve();
 }
@@ -2549,15 +2563,18 @@ function printDoc(html, landscape, opts){
 // measured, and #print-area .doc is zoomed down if it is taller than the
 // page. Short documents are left at full size.
 const ONE_PAGE_MARGIN_MM = 8;
-async function fitPrintToOnePage(landscape){
+// Framed documents (invoices): the frame sits this far from the paper edge.
+const PFRAME_MARGIN_MM = 5;
+async function fitPrintToOnePage(landscape, marginMM){
+  const M = marginMM || ONE_PAGE_MARGIN_MM;
   const doc = $('#print-area .doc'); if(!doc) return;
-  doc.style.zoom = ''; doc.style.removeProperty('--qbw');
+  doc.style.zoom = ''; doc.style.minHeight = ''; doc.style.removeProperty('--qbw');
   const mm = v => v*96/25.4;
   const css = [...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/@media\s+print/g,'@media all');
   const links = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>'<link rel="stylesheet" href="'+l.href+'">').join('');
   const f = document.createElement('iframe');
   f.setAttribute('aria-hidden','true');
-  f.style.cssText = 'position:fixed;left:-10000px;top:0;width:'+((landscape?297:210)-2*ONE_PAGE_MARGIN_MM)+'mm;height:50px;border:0;visibility:hidden';
+  f.style.cssText = 'position:fixed;left:-10000px;top:0;width:'+((landscape?297:210)-2*M)+'mm;height:50px;border:0;visibility:hidden';
   document.body.appendChild(f);
   try{
     const d = f.contentDocument;
@@ -2565,7 +2582,11 @@ async function fitPrintToOnePage(landscape){
     await Promise.all([...d.images].map(i=>i.decode ? i.decode().catch(()=>{}) : null));
     if(d.fonts && d.fonts.ready) await d.fonts.ready;
     const el = d.querySelector('.doc'); if(!el) return;
-    const avail = mm((landscape?210:297)-2*ONE_PAGE_MARGIN_MM) - 6;
+    const avail = mm((landscape?210:297)-2*M) - 6;
+    // A document with its footer pinned to the bottom of the page keeps
+    // filling the page when it is zoomed down (its minimum height is in
+    // page units, which the zoom would otherwise shrink too).
+    const minH = parseFloat(d.defaultView.getComputedStyle(el).minHeight) || 0;
     const heightAt = z => { el.style.zoom = String(z); return el.getBoundingClientRect().height; };
     if(heightAt(1) <= avail) return;
     // Zooming out also widens the text lines (fewer wraps), so height does
@@ -2574,6 +2595,7 @@ async function fitPrintToOnePage(landscape){
     for(let i=0;i<10;i++){ const mid = (lo+hi)/2; if(heightAt(mid) <= avail) lo = mid; else hi = mid; }
     const z = Math.floor(lo*1000)/1000;
     doc.style.zoom = String(z);
+    if(minH > 0) doc.style.minHeight = Math.min(minH, avail - 2)/z + 'px';
     // Keep table lines exactly one printed pixel after zooming, so every line
     // comes out the same thickness instead of some thick and some thin.
     doc.style.setProperty('--qbw', (1/z + 0.01).toFixed(3)+'px');
@@ -6799,7 +6821,7 @@ function printInvoice(v){
   const durCell = i => { const n = i.days||1; if(!mixed) return String(n); return n+' '+(i.unit==='Month'?(n===1?'Month':'Months'):(n===1?'Day':'Days')); };
   const cr = S.meta.crNo || '—', cl = S.meta.clNo || '—';
   const SLOGAN = 'Powering Trade · Building the Future';
-  printDoc('<div class="doc pinfoot">'+
+  printDoc('<div class="pframe" aria-hidden="true"><i class="pf-c tl"></i><i class="pf-c tr"></i><i class="pf-c bl"></i><i class="pf-c br"></i></div><div class="doc pinfoot framed">'+
     '<div class="app-header" style="margin-bottom:12px">'+
       '<div class="app-header-body"><div class="app-header-name">'+esc(S.meta.company)+'</div>'+
       '<div class="app-header-tag" style="text-transform:none;letter-spacing:normal;font-size:13px;font-weight:600;color:#fff">'+SLOGAN+'</div>'+
@@ -6809,10 +6831,9 @@ function printInvoice(v){
     '<div class="doc-title" style="text-align:right;margin:0 0 12px"><b>INVOICE</b><div>'+esc(v.no)+'</div><div>Date: '+fdate(v.date)+'</div></div>'+
     '<p style="margin:10px 0"><b>Bill to:</b> '+esc(v.customer)+(v.attn?' — Attn: '+esc(v.attn):'')+
     (v.bookingId?'<br><b>Booking ref:</b> '+esc(bkRef(v.bookingId)||''):'')+'</p>'+
-    '<table class="inv-table"><tr><th style="width:44%">Description</th><th>Qty</th><th>'+durHead+'</th><th>'+rateHead+'</th><th>Amount</th></tr>'+
+    '<table class="inv-table"><tr><th style="width:44%">Description</th><th>Qty</th><th>'+durHead+'</th><th>'+rateHead+'</th><th>Amount ('+CUR+')</th></tr>'+
     v.items.map(i=>'<tr><td>'+esc(i.desc)+'</td><td class="c">'+i.qty+'</td><td class="c">'+durCell(i)+'</td><td class="c">'+fmt(i.rate)+(mixed?'<span style="font-size:10px"> /'+(i.unit==='Month'?'month':'day')+'</span>':'')+'</td><td class="c">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>').join('')+
-    '<tr><td colspan="4" class="c"><b>Total</b></td><td class="c"><b>'+CUR+' '+fmt(tot)+'</b></td></tr></table>'+
-    '<p style="margin:6px 0 0;font-size:11px;font-style:italic">All amounts are in '+CUR+' only.</p>'+
+    '<tr><td colspan="4" class="c"><b>Total</b></td><td class="c"><b>'+fmt(tot)+'</b></td></tr></table>'+
     (v.notes?'<div style="margin:10px 0"><p style="font-size:11.5px;white-space:pre-line;margin:0">'+esc(v.notes)+'</p></div>':'')+
     '<div style="height:44px"></div>'+
     sigBlock(v.attachSeal, v.attachSign)+
@@ -6833,7 +6854,7 @@ function printInvoice(v){
         '&nbsp;&nbsp;·&nbsp;&nbsp;<b>Web:</b> <a href="https://www.flamects.com" style="color:inherit;text-decoration:none">www.flamects.com</a></div></div>'+
       '<img class="app-header-logo-img" style="width:82px;height:82px" src="'+LOGO+'" alt="">'+
     '</div>'+
-    '</div>', false, {onePage:true});
+    '</div>', false, {onePage:true, margin:PFRAME_MARGIN_MM});
 }
 
 /* ---------------- QUOTATIONS ---------------- */
