@@ -6795,7 +6795,7 @@ function printInvoice(v){
   const tot = v.items.reduce((a,i)=>a+i.qty*(i.days||1)*i.rate,0);
   const units = new Set(v.items.map(i=>i.unit==='Month'?'Month':'Day'));
   const mixed = units.size>1, durHead = mixed ? 'Duration' : (units.has('Month') ? 'Months' : 'Days');
-  const rateHead = !mixed && units.has('Month') ? 'Rate / Month ('+CUR+')' : 'Rate ('+CUR+')';
+  const rateHead = !mixed && units.has('Month') ? 'Rate / Month' : 'Rate';
   const durCell = i => { const n = i.days||1; if(!mixed) return String(n); return n+' '+(i.unit==='Month'?(n===1?'Month':'Months'):(n===1?'Day':'Days')); };
   const cr = S.meta.crNo || '—', cl = S.meta.clNo || '—';
   const SLOGAN = 'Powering Trade · Building the Future';
@@ -6809,13 +6809,14 @@ function printInvoice(v){
     '<div class="doc-title" style="text-align:right;margin:0 0 12px"><b>INVOICE</b><div>'+esc(v.no)+'</div><div>Date: '+fdate(v.date)+'</div></div>'+
     '<p style="margin:10px 0"><b>Bill to:</b> '+esc(v.customer)+(v.attn?' — Attn: '+esc(v.attn):'')+
     (v.bookingId?'<br><b>Booking ref:</b> '+esc(bkRef(v.bookingId)||''):'')+'</p>'+
-    '<table class="inv-table"><tr><th style="width:44%">Description</th><th>Qty</th><th>'+durHead+'</th><th>'+rateHead+'</th><th>Amount ('+CUR+')</th></tr>'+
+    '<table class="inv-table"><tr><th style="width:44%">Description</th><th>Qty</th><th>'+durHead+'</th><th>'+rateHead+'</th><th>Amount</th></tr>'+
     v.items.map(i=>'<tr><td>'+esc(i.desc)+'</td><td class="c">'+i.qty+'</td><td class="c">'+durCell(i)+'</td><td class="c">'+fmt(i.rate)+(mixed?'<span style="font-size:10px"> /'+(i.unit==='Month'?'month':'day')+'</span>':'')+'</td><td class="c">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>').join('')+
     '<tr><td colspan="4" class="c"><b>Total</b></td><td class="c"><b>'+CUR+' '+fmt(tot)+'</b></td></tr></table>'+
+    '<p style="margin:6px 0 0;font-size:11px;font-style:italic">All amounts are in '+CUR+' only.</p>'+
     (v.notes?'<div style="margin:10px 0"><p style="font-size:11.5px;white-space:pre-line;margin:0">'+esc(v.notes)+'</p></div>':'')+
     '<div style="height:44px"></div>'+
     sigBlock(v.attachSeal, v.attachSign)+
-    '<div class="bank-details" style="margin-top:56px;font-size:11.5px">'+
+    '<div class="pin-gap" style="flex-basis:56px"></div><div class="bank-details" style="margin-top:0;font-size:11.5px">'+
       '<div style="font-weight:700;margin-bottom:6px">Bank Account Details</div>'+
       '<div style="display:flex;margin:2px 0"><div style="width:90px;flex-shrink:0">A/C Name</div><div style="width:14px">:</div><div>Flame Contracting Trading &amp; Service WLL</div></div>'+
       '<div style="display:flex;margin:2px 0"><div style="width:90px;flex-shrink:0">Bank</div><div style="width:14px">:</div><div>Doha Bank</div></div>'+
@@ -6824,7 +6825,7 @@ function printInvoice(v){
       '<div style="display:flex;margin:2px 0"><div style="width:90px;flex-shrink:0">Branch</div><div style="width:14px">:</div><div>Al Khor (231)</div></div>'+
       '<div style="display:flex;margin:2px 0"><div style="width:90px;flex-shrink:0">Country</div><div style="width:14px">:</div><div>Qatar</div></div>'+
     '</div>'+
-    '<div class="pin-gap" style="flex-basis:28px"></div><div class="app-header" style="margin-top:0;margin-bottom:0;page-break-inside:avoid;break-inside:avoid">'+
+    '<div class="app-header" style="margin-top:16px;margin-bottom:0;page-break-inside:avoid;break-inside:avoid">'+
       '<div class="app-header-body"><div class="app-header-name">'+esc(S.meta.company)+'</div>'+
       '<div class="app-header-tag" style="text-transform:none;letter-spacing:normal;font-size:13px;font-weight:600;color:#fff;margin-top:4px">'+SLOGAN+'</div>'+
       '<div class="app-header-tag" style="text-transform:none;letter-spacing:normal;font-size:12.5px;color:#fff;margin-top:3px"><b>Tel:</b> +974 55400916 / 55400906</div>'+
