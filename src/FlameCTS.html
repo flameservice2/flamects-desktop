@@ -6727,7 +6727,7 @@ function invoiceForm(v, fromBk, presetCompany){
     '<div class="frow3" style="gap:12px"><div class="f ivf"><label>Date</label><input type="date" id="i-dt" value="'+v.date+'"></div>'+
     '<div class="f ivf"><label>Customer *</label><input id="i-cu" list="dl-customers" value="'+esc(v.customer)+'"></div>'+
     '<div class="f ivf"><label>Attention</label><input id="i-at" value="'+esc(v.attn||'')+'"></div></div>'+
-    '<div class="f ivf"><label>Line items</label><div class="tiny" style="display:grid;grid-template-columns:1fr 64px 64px 100px;gap:7px;margin-bottom:3px"><span></span><span>Qty</span><span>Days</span><span>Rate</span></div><div id="i-items"></div><button class="btn sm" type="button" id="i-add">+ Add line</button></div>'+
+    '<div class="f ivf"><label>Line items</label><div class="tiny" style="display:grid;grid-template-columns:1fr 58px 64px 92px 100px;gap:7px;margin-bottom:3px"><span></span><span>Qty</span><span>No. of</span><span>Days / Months</span><span>Rate</span></div><div id="i-items"></div><button class="btn sm" type="button" id="i-add">+ Add line</button></div>'+
     '<div class="frow" style="gap:12px;align-items:start">'+set1Html+set2Html+'</div>'+
     // "Attach company seal / Attach Stanly Sign when printed" moved to the
     // Accounting / Invoices main page (see invPrintOpts / rInvoices()) --
@@ -6761,20 +6761,29 @@ function invoiceForm(v, fromBk, presetCompany){
       logAudit(isNew?'Invoice created':'Invoice updated', v.no+' · '+v.customer); save(); render();
       toast('Invoice '+v.no+' saved.');
     }});
-  const readItems = ()=>{ $$('#i-items .it').forEach((r,i)=>{ items[i].desc=r.querySelector('.d').value; items[i].qty=+r.querySelector('.q').value||1; items[i].days=+r.querySelector('.dy').value||1; items[i].rate=+r.querySelector('.r2').value||0; }); };
+  // Each line is charged by the day or by the month: "No. of" is how many
+  // days or months, and the rate is per day or per month to match. The number
+  // stays in i.days so every total in the app is still Qty x No. of x Rate.
+  const readItems = ()=>{ $$('#i-items .it').forEach((r,i)=>{ items[i].desc=r.querySelector('.d').value; items[i].qty=+r.querySelector('.q').value||1; items[i].days=+r.querySelector('.dy').value||1; items[i].unit=r.querySelector('.un').value==='Month'?'Month':'Day'; items[i].rate=+r.querySelector('.r2').value||0; }); };
   const drawItems = ()=>{
     $('#i-items').innerHTML = '<datalist id="dl-inv-desc">'+itemDescSuggestions().map(d=>'<option value="'+esc(d)+'">').join('')+'</datalist>'+
-      items.map((i,n)=>'<div class="it" style="display:grid;grid-template-columns:1fr 64px 64px 100px;gap:7px;margin-bottom:4px">'+
-      '<input class="d" list="dl-inv-desc" autocomplete="off" placeholder="Description — type or pick a previous one" value="'+esc(i.desc)+'"><input class="q" type="number" min="1" title="Qty" value="'+i.qty+'"><input class="dy" type="number" min="1" title="Days" value="'+(i.days||1)+'">'+
-      '<input class="r2" type="number" step="0.01" placeholder="Rate" value="'+i.rate+'"></div>').join('');
+      items.map((i,n)=>'<div class="it" style="display:grid;grid-template-columns:1fr 58px 64px 92px 100px;gap:7px;margin-bottom:4px">'+
+      '<input class="d" list="dl-inv-desc" autocomplete="off" placeholder="Description — type or pick a previous one" value="'+esc(i.desc)+'"><input class="q" type="number" min="1" title="Qty" value="'+i.qty+'"><input class="dy" type="number" min="1" title="Number of days or months" value="'+(i.days||1)+'">'+
+      '<select class="un" title="Charged by the day or by the month">'+[['Day','Days'],['Month','Months']].map(u=>'<option value="'+u[0]+'"'+((i.unit==='Month')===(u[0]==='Month')?' selected':'')+'>'+u[1]+'</option>').join('')+'</select>'+
+      '<input class="r2" type="number" step="0.01" placeholder="'+(i.unit==='Month'?'Rate / month':'Rate / day')+'" value="'+i.rate+'"></div>').join('');
+    $$('#i-items .it').forEach(r=>{ const un=r.querySelector('.un'), r2=r.querySelector('.r2'); un.onchange=()=>{ r2.placeholder = un.value==='Month'?'Rate / month':'Rate / day'; }; });
   };
   drawItems();
-  $('#i-add').onclick=()=>{ readItems(); items.push({desc:'',qty:1,days:1,rate:0}); drawItems(); };
+  $('#i-add').onclick=()=>{ readItems(); items.push({desc:'',qty:1,days:1,unit:'Day',rate:0}); drawItems(); };
   wireTxnSetBox('', mcGroups);
   wireTxnSetBox('2', mcGroups);
 }
 function printInvoice(v){
   const tot = v.items.reduce((a,i)=>a+i.qty*(i.days||1)*i.rate,0);
+  const units = new Set(v.items.map(i=>i.unit==='Month'?'Month':'Day'));
+  const mixed = units.size>1, durHead = mixed ? 'Duration' : (units.has('Month') ? 'Months' : 'Days');
+  const rateHead = !mixed && units.has('Month') ? 'Rate / Month ('+CUR+')' : 'Rate ('+CUR+')';
+  const durCell = i => { const n = i.days||1; if(!mixed) return String(n); return n+' '+(i.unit==='Month'?(n===1?'Month':'Months'):(n===1?'Day':'Days')); };
   const cr = S.meta.crNo || '—', cl = S.meta.clNo || '—';
   const SLOGAN = 'Powering Trade · Building the Future';
   printDoc('<div class="doc">'+
@@ -6787,8 +6796,8 @@ function printInvoice(v){
     '<div class="doc-title" style="text-align:right;margin:0 0 12px"><b>INVOICE</b><div>'+esc(v.no)+'</div><div>Date: '+fdate(v.date)+'</div></div>'+
     '<p style="margin:10px 0"><b>Bill to:</b> '+esc(v.customer)+(v.attn?' — Attn: '+esc(v.attn):'')+
     (v.bookingId?'<br><b>Booking ref:</b> '+esc(bkRef(v.bookingId)||''):'')+'</p>'+
-    '<table><tr><th style="width:56%">Description</th><th class="r">Qty</th><th class="r">Days</th><th class="r">Rate ('+CUR+')</th><th class="r">Amount ('+CUR+')</th></tr>'+
-    v.items.map(i=>'<tr><td>'+esc(i.desc)+'</td><td class="r">'+i.qty+'</td><td class="r">'+(i.days||1)+'</td><td class="r">'+fmt(i.rate)+'</td><td class="r">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>').join('')+
+    '<table><tr><th style="width:56%">Description</th><th class="r">Qty</th><th class="r">'+durHead+'</th><th class="r">'+rateHead+'</th><th class="r">Amount ('+CUR+')</th></tr>'+
+    v.items.map(i=>'<tr><td>'+esc(i.desc)+'</td><td class="r">'+i.qty+'</td><td class="r">'+durCell(i)+'</td><td class="r">'+fmt(i.rate)+(mixed?'<span style="font-size:10px"> /'+(i.unit==='Month'?'month':'day')+'</span>':'')+'</td><td class="r">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>').join('')+
     '<tr><td colspan="4" class="r"><b>Total</b></td><td class="r"><b>'+CUR+' '+fmt(tot)+'</b></td></tr></table>'+
     (v.notes?'<div style="margin:10px 0"><p style="font-size:11.5px;white-space:pre-line;margin:0">'+esc(v.notes)+'</p></div>':'')+
     '<div style="height:44px"></div>'+
