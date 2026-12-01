@@ -1111,6 +1111,7 @@ table.tbl.mc-tbl td.mc-act .btn.sm{padding:3px 9px;font-size:11.5px}
   .doc table.inv-table th{text-align:center;vertical-align:middle}
   .doc table.inv-table td{vertical-align:middle}
   .doc table.inv-table td.c{text-align:center}
+  .doc table.inv-table th.fit,.doc table.inv-table td.fit{width:1%;white-space:nowrap;padding-left:12px;padding-right:12px}
   .doc table.qtn-table{table-layout:fixed}
   .doc table.qtn-table th,.doc table.qtn-table td{border:var(--qbw,1px) solid #333;vertical-align:middle;text-align:center;overflow-wrap:anywhere}
   .doc table.qtn-table th{padding:8px 6px;letter-spacing:.04em}
@@ -6827,11 +6828,14 @@ function printInvoice(v){
     '<div class="doc-title" style="text-align:right;margin:0 0 12px"><b>INVOICE</b><div>'+esc(v.no)+'</div><div>Date: '+fdate(v.date)+'</div></div>'+
     '<p style="margin:10px 0"><b>Bill to:</b> '+esc(v.customer)+(v.attn?' — Attn: '+esc(v.attn):'')+
     (v.bookingId?'<br><b>Booking ref:</b> '+esc(bkRef(v.bookingId)||''):'')+'</p>'+
-    '<table class="inv-table"><tr><th style="width:44%">Description</th><th>Qty</th><th>'+durHead+'</th><th>'+rateHead+'</th><th>Amount ('+CUR+')</th></tr>'+
-    v.items.map(i=>'<tr><td>'+esc(i.desc)+'</td><td class="c">'+i.qty+'</td><td class="c">'+durCell(i)+'</td><td class="c">'+fmt(i.rate)+(mixed?'<span style="font-size:10px"> /'+(i.unit==='Month'?'month':'day')+'</span>':'')+'</td><td class="c">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>').join('')+
-    '<tr><td colspan="4" class="c"><b>Total</b></td><td class="c"><b>'+fmt(tot)+'</b></td></tr></table>'+
+    '<table class="inv-table"><tr><th>Description</th><th class="fit">Qty</th><th class="fit">'+durHead+'</th><th class="fit">'+rateHead+'</th><th class="fit">Amount ('+CUR+')</th></tr>'+
+    v.items.map(i=>'<tr><td>'+esc(i.desc)+'</td><td class="c fit">'+i.qty+'</td><td class="c fit">'+durCell(i)+'</td><td class="c fit">'+fmt(i.rate)+(mixed?'<span style="font-size:10px"> /'+(i.unit==='Month'?'month':'day')+'</span>':'')+'</td><td class="c fit">'+fmt(i.qty*(i.days||1)*i.rate)+'</td></tr>').join('')+
+    '<tr><td colspan="4" class="c"><b>Total</b></td><td class="c fit"><b>'+fmt(tot)+'</b></td></tr></table>'+
     (v.notes?'<div style="margin:10px 0"><p style="font-size:11.5px;white-space:pre-line;margin:0">'+esc(v.notes)+'</p></div>':'')+
-    '<div style="height:44px"></div>'+
+    // The signature block sits lower on the page, memo style: the space
+    // between the table and the bank details is shared out, so the
+    // Prepared by / Received by lines land part way down it.
+    '<div class="pin-gap" style="flex-basis:44px;flex-grow:3"></div>'+
     sigBlock(v.attachSeal, v.attachSign)+
     '<div class="pin-gap" style="flex-basis:56px"></div><div class="bank-details" style="margin-top:0;font-size:11.5px">'+
       '<div style="font-weight:700;margin-bottom:6px">Bank Account Details</div>'+
