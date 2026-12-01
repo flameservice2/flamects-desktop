@@ -1066,16 +1066,12 @@ table.tbl.mc-tbl td.mc-act .btn.sm{padding:3px 9px;font-size:11.5px}
      the footer grows to fill the page). */
   .doc.pinfoot{display:flex;flex-direction:column;min-height:277mm;padding:0}
   .doc.pinfoot>.pin-gap{flex-grow:1;flex-shrink:0}
-  /* Page frame (invoices): a thin brand-orange line close to the paper edge
-     with a fine dark line just inside it and small orange corner marks. It
-     is fixed to the page, so it stays full size when the document is
-     zoomed down to fit and repeats if a document ever runs to a second
-     page. The page margin for framed documents is PFRAME_MARGIN_MM. */
+  /* Page frame (invoices): one thin brand-orange line close to the paper
+     edge on all four sides. It is fixed to the page, so it stays full size
+     when the document is zoomed down to fit and repeats if a document ever
+     runs to a second page. The page margin for framed documents is
+     PFRAME_MARGIN_MM. */
   .pframe{display:block;position:fixed;left:0;top:0;right:0;bottom:0;border:1.4px solid #e8611f;pointer-events:none;z-index:0}
-  .pframe::before{content:'';position:absolute;left:1.3mm;top:1.3mm;right:1.3mm;bottom:1.3mm;border:.6px solid #3a2a1f}
-  .pframe .pf-c{position:absolute;width:3.2mm;height:3.2mm;background:#e8611f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .pframe .pf-c.tl{left:-.8mm;top:-.8mm} .pframe .pf-c.tr{right:-.8mm;top:-.8mm}
-  .pframe .pf-c.bl{left:-.8mm;bottom:-.8mm} .pframe .pf-c.br{right:-.8mm;bottom:-.8mm}
   .doc.pinfoot.framed{max-width:none;min-height:283mm;padding:4mm 4.5mm}
   .doc.lhp .lh-wm{position:absolute;left:50%;top:50%;width:105mm;transform:translate(-50%,-50%);opacity:.09;pointer-events:none;z-index:0}
   .doc.lhp>*:not(.lh-wm){position:relative;z-index:1}
@@ -6821,7 +6817,7 @@ function printInvoice(v){
   const durCell = i => { const n = i.days||1; if(!mixed) return String(n); return n+' '+(i.unit==='Month'?(n===1?'Month':'Months'):(n===1?'Day':'Days')); };
   const cr = S.meta.crNo || '—', cl = S.meta.clNo || '—';
   const SLOGAN = 'Powering Trade · Building the Future';
-  printDoc('<div class="pframe" aria-hidden="true"><i class="pf-c tl"></i><i class="pf-c tr"></i><i class="pf-c bl"></i><i class="pf-c br"></i></div><div class="doc pinfoot framed">'+
+  printDoc('<div class="pframe" aria-hidden="true"></div><div class="doc pinfoot framed">'+
     '<div class="app-header" style="margin-bottom:12px">'+
       '<div class="app-header-body"><div class="app-header-name">'+esc(S.meta.company)+'</div>'+
       '<div class="app-header-tag" style="text-transform:none;letter-spacing:normal;font-size:13px;font-weight:600;color:#fff">'+SLOGAN+'</div>'+
