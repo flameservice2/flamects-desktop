@@ -537,6 +537,9 @@ a{color:var(--fl2)}
 #i-items input.ctr{-moz-appearance:textfield;appearance:textfield}
 #i-items input.ctr::-webkit-inner-spin-button,#i-items input.ctr::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #i-items select.ctr{padding-right:22px;padding-left:8px}
+#i-items .nt{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:9px 8px;border:1px dashed var(--line);border-radius:9px;background:var(--paper);font-size:15px;color:var(--ink);overflow:hidden;white-space:nowrap}
+#i-items .nt .nt-l{display:none;font-size:12px;font-weight:600;color:var(--muted)}
+#i-items .nt .nt-v{overflow:hidden;text-overflow:ellipsis}
 .lh-sheet .lh-wm{position:absolute;left:50%;top:50%;width:52%;max-width:105mm;transform:translate(-50%,-50%);opacity:.09;pointer-events:none;user-select:none;z-index:0}
 .lh-sheet>*:not(.lh-wm){position:relative;z-index:1}
 .lh-sheet .lh-main{flex:1 1 auto;display:flex;flex-direction:column}
@@ -1242,6 +1245,9 @@ table.tbl.ts-grid td.ts-sign{background:#fbfaf7}
   #i-items .it{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1.2fr)!important}
   #q-items .it{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   #i-items .it .d,#q-items .it .d{grid-column:1/-1}
+  #i-items .it .nt{grid-column:1/-1;justify-content:space-between}
+  #i-items .it .nt .nt-l{display:inline}
+  .ivf>.tiny:has(+#i-items)>span:last-child{display:none}
   .ivf>.tiny:has(+#i-items){grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1.2fr)!important}
   .qtnf>.tiny:has(+#q-items){grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .ivf>.tiny:has(+#i-items)>span:first-child,.qtnf>.tiny:has(+#q-items)>span:first-child{display:none}
@@ -6759,7 +6765,7 @@ function invoiceForm(v, fromBk, presetCompany){
     '<div class="frow3" style="gap:12px"><div class="f ivf"><label>Date</label><input type="date" id="i-dt" value="'+v.date+'"></div>'+
     '<div class="f ivf"><label>Customer *</label><input id="i-cu" list="dl-customers" value="'+esc(v.customer)+'"></div>'+
     '<div class="f ivf"><label>Attention</label><input id="i-at" value="'+esc(v.attn||'')+'"></div></div>'+
-    '<div class="f ivf"><label>Line items</label><div class="tiny" style="display:grid;grid-template-columns:1fr 58px 64px 120px 100px;gap:7px;margin-bottom:3px;text-align:center"><span></span><span>Qty</span><span>No. of</span><span>Days / Months</span><span>Rate</span></div><div id="i-items"></div><button class="btn sm" type="button" id="i-add">+ Add line</button></div>'+
+    '<div class="f ivf"><label>Line items</label><div class="tiny" style="display:grid;grid-template-columns:1fr 58px 64px 120px 100px 116px;gap:7px;margin-bottom:3px;text-align:center"><span></span><span>Qty</span><span>No. of</span><span>Days / Months</span><span>Rate</span><span>Net amount</span></div><div id="i-items"></div><button class="btn sm" type="button" id="i-add">+ Add line</button></div>'+
     '<div class="frow" style="gap:12px;align-items:start">'+set1Html+set2Html+'</div>'+
     // "Attach company seal / Attach Stanly Sign when printed" moved to the
     // Accounting / Invoices main page (see invPrintOpts / rInvoices()) --
@@ -6799,11 +6805,17 @@ function invoiceForm(v, fromBk, presetCompany){
   const readItems = ()=>{ $$('#i-items .it').forEach((r,i)=>{ items[i].desc=r.querySelector('.d').value; items[i].qty=+r.querySelector('.q').value||1; items[i].days=+r.querySelector('.dy').value||1; items[i].unit=r.querySelector('.un').value==='Month'?'Month':'Day'; items[i].rate=+r.querySelector('.r2').value||0; }); };
   const drawItems = ()=>{
     $('#i-items').innerHTML = '<datalist id="dl-inv-desc">'+itemDescSuggestions().map(d=>'<option value="'+esc(d)+'">').join('')+'</datalist>'+
-      items.map((i,n)=>'<div class="it" style="display:grid;grid-template-columns:1fr 58px 64px 120px 100px;gap:7px;margin-bottom:4px">'+
+      items.map((i,n)=>'<div class="it" style="display:grid;grid-template-columns:1fr 58px 64px 120px 100px 116px;gap:7px;margin-bottom:4px">'+
       '<input class="d" list="dl-inv-desc" autocomplete="off" placeholder="Description — type or pick a previous one" value="'+esc(i.desc)+'"><input class="q ctr" type="number" min="1" title="Qty" value="'+i.qty+'"><input class="dy ctr" type="number" min="1" title="Number of days or months" value="'+(i.days||1)+'">'+
       '<select class="un ctr" title="Charged by the day or by the month">'+[['Day','Days'],['Month','Months']].map(u=>'<option value="'+u[0]+'"'+((i.unit==='Month')===(u[0]==='Month')?' selected':'')+'>'+u[1]+'</option>').join('')+'</select>'+
-      '<input class="r2" type="number" step="0.01" placeholder="'+(i.unit==='Month'?'Rate / month':'Rate / day')+'" value="'+i.rate+'"></div>').join('');
-    $$('#i-items .it').forEach(r=>{ const un=r.querySelector('.un'), r2=r.querySelector('.r2'); un.onchange=()=>{ r2.placeholder = un.value==='Month'?'Rate / month':'Rate / day'; }; });
+      '<input class="r2" type="number" step="0.01" placeholder="'+(i.unit==='Month'?'Rate / month':'Rate / day')+'" value="'+i.rate+'">'+
+      '<div class="nt" title="Net amount: Qty × No. of × Rate. Only shown here, not printed on the invoice."><span class="nt-l">Net amount</span><b class="nt-v"></b></div></div>').join('');
+    $$('#i-items .it').forEach(r=>{
+      const un=r.querySelector('.un'), r2=r.querySelector('.r2'), q=r.querySelector('.q'), dy=r.querySelector('.dy'), nv=r.querySelector('.nt-v');
+      const net=()=>{ nv.textContent = fmt((+q.value||1)*(+dy.value||1)*(+r2.value||0)); };
+      un.onchange=()=>{ r2.placeholder = un.value==='Month'?'Rate / month':'Rate / day'; };
+      [q,dy,r2].forEach(x=>x.addEventListener('input', net)); net();
+    });
   };
   drawItems();
   $('#i-add').onclick=()=>{ readItems(); items.push({desc:'',qty:1,days:1,unit:'Day',rate:0}); drawItems(); };
