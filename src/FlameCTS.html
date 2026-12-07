@@ -6329,10 +6329,9 @@ const AR_BUCKETS = [
   {key:'b61_90', label:'61–90 days'},
   {key:'b90p', label:'90+ days'}
 ];
-// One row per invoice normally; two rows when the invoice has a Set 2
-// income account -- Set 2 gets its own allocated amount and Set 1 gets the
-// remainder, so a split invoice is attributed to both cost centres instead
-// of only the first.
+// One row per outstanding invoice, for the invoice's full amount, under its
+// Set 1 account. (An invoice with a Set 2 amount used to be split into two
+// rows with part of the amount on each, which read as two half invoices.)
 function receivableAgingRows(asOf){
   const out = [];
   S.invoices.filter(v=>v.status!=='Completed').forEach(v=>{
@@ -6342,12 +6341,8 @@ function receivableAgingRows(asOf){
     if(days>90) bucket='b90p'; else if(days>60) bucket='b61_90'; else if(days>30) bucket='b31_60';
     else if(days>20) bucket='b21_30'; else if(days>7) bucket='b8_20';
     const acct = codeForInvoice(v);
-    const hasSplit = v.acct2 && v.acct2.main && v.acct2.amount>0;
-    const amount2 = hasSplit ? Math.min(v.acct2.amount, total) : 0;
-    const amount1 = total - amount2;
-    const base = {customer: v.customer || 'Unassigned', invNo:v.no, date:v.date, due:v.due, days:Math.max(0,days), bucket};
-    if(amount1>0) out.push(Object.assign({}, base, {amount:amount1, main:acct[0], sub:acct[1]||''}));
-    if(hasSplit && amount2>0) out.push(Object.assign({}, base, {amount:amount2, main:v.acct2.main, sub:v.acct2.sub||''}));
+    if(total>0) out.push({customer: v.customer || 'Unassigned', invNo:v.no, date:v.date, due:v.due, days:Math.max(0,days), bucket,
+      amount:total, main:acct[0], sub:acct[1]||''});
   });
   return out;
 }
