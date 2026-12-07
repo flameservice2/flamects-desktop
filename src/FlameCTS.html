@@ -6766,7 +6766,7 @@ function invoiceForm(v, fromBk, presetCompany){
     '<div class="frow3" style="gap:12px"><div class="f ivf"><label>Date</label><input type="date" id="i-dt" value="'+v.date+'"></div>'+
     '<div class="f ivf"><label>Customer *</label><input id="i-cu" list="dl-customers" value="'+esc(v.customer)+'"></div>'+
     '<div class="f ivf"><label>Attention</label><input id="i-at" value="'+esc(v.attn||'')+'"></div></div>'+
-    '<div class="f ivf"><label>Line items</label><div class="tiny" style="display:grid;grid-template-columns:1fr 58px 64px 120px 100px 116px;gap:7px;margin-bottom:3px;text-align:center"><span></span><span>Qty</span><span>No. of</span><span>Days / Months</span><span>Rate</span><span>Net amount</span></div><div id="i-items"></div>'+
+    '<div class="f ivf"><label>Line items</label><div class="tiny" style="display:grid;grid-template-columns:1fr 58px 64px 120px 100px 116px;gap:7px;margin-bottom:3px;text-align:center"><span></span><span>Qty</span><span style="grid-column:span 2">Days / Months</span><span>Rate</span><span>Net amount</span></div><div id="i-items"></div>'+
     '<div class="i-foot" style="display:grid;grid-template-columns:1fr 58px 64px 120px 100px 116px;gap:7px;align-items:center">'+
       '<div><button class="btn sm" type="button" id="i-add">+ Add line</button></div>'+
       '<div class="i-tl" style="grid-column:2/6">Total net amount</div>'+
