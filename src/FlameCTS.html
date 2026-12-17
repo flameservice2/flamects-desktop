@@ -620,23 +620,22 @@ a{color:var(--fl2)}
 .dx-weather{display:flex;align-items:center;gap:10px;justify-content:flex-end}
 .dx-weather .db-temp{font-size:24px}
 .dx-weather .db-wx{font-size:13px;margin-bottom:1px}
-.dx-cta{margin-top:6px}
-.dx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.dx-kpi{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:16px 18px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(33,26,20,.04),0 10px 24px -16px rgba(33,26,20,.25);transition:transform .18s ease,box-shadow .18s ease}
+.dx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dx-kpi{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:9px 13px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(33,26,20,.04),0 10px 24px -16px rgba(33,26,20,.25);transition:transform .18s ease,box-shadow .18s ease}
 .dx-kpi.clickable{cursor:pointer}
-.dx-kpi:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(33,26,20,.05),0 18px 34px -16px rgba(33,26,20,.35)}
-.dx-kpi-top{display:flex;align-items:center;gap:9px}
-.dx-kpi-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fdeadd;color:#c04a12}
-.dx-kpi-ic svg{width:16px;height:16px}
-.dx-kpi-l{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.dx-kpi-v{font-family:'Sora';font-size:23px;font-weight:700;letter-spacing:-.6px;color:var(--ink);white-space:nowrap}
-.dx-kpi-f{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:36px}
-.dx-kpi-f.col{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:7px}
-.dx-spark{width:46%;max-width:130px;height:36px;flex:none}
-.dx-delta{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.dx-kpi:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(33,26,20,.05),0 18px 34px -16px rgba(33,26,20,.35)}
+.dx-kpi-top{display:flex;align-items:center;gap:7px}
+.dx-kpi-ic{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;flex:none;background:#fdeadd;color:#c04a12}
+.dx-kpi-ic svg{width:12px;height:12px}
+.dx-kpi-l{font-size:9.5px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;color:var(--muted);font-weight:600}
+.dx-kpi-v{font-family:'Sora';font-size:17px;font-weight:700;letter-spacing:-.4px;line-height:1.25;color:var(--ink);white-space:nowrap}
+.dx-kpi-f{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-height:20px}
+.dx-kpi-f.col{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:4px}
+.dx-spark{width:42%;max-width:100px;height:20px;flex:none}
+.dx-delta{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .dx-delta i{font-style:normal;font-weight:500;opacity:.75}
 .dx-delta.up{color:var(--ok)} .dx-delta.down{color:var(--bad)}
-.dx-prog{height:7px;border-radius:99px;background:#f1ebe3;overflow:hidden}
+.dx-prog{height:5px;border-radius:99px;background:#f1ebe3;overflow:hidden}
 .dx-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f7b32b,#ee6c2b)}
 .dx-kpi.exp .dx-kpi-ic{background:#e4eef6;color:#2f6f9f}
 .dx-kpi.out.due .dx-kpi-v{color:var(--bad)}
@@ -678,7 +677,7 @@ a{color:var(--fl2)}
 @media (max-width:1180px){ .dx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:980px){ .dx-row{grid-template-columns:1fr} .dx-tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:760px){ .dx-hero{flex-direction:column;padding:20px} .dx-hero h1{font-size:26px} .dx-hero-r{align-items:flex-start;text-align:left;min-width:0} .dx-weather{justify-content:flex-start} .dx-clock{font-size:36px} }
-@media (max-width:520px){ .dx-kpis{grid-template-columns:1fr} .dx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))} .dx-attns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} .dx-attn{border-radius:12px;padding:6px 8px 6px 6px;font-size:11.5px;text-align:left;line-height:1.2} .dx-attn-ic{flex:none} .dx-ax{font-size:18px} .dx-kpi{padding:14px 16px} }
+@media (max-width:520px){ .dx-kpis{grid-template-columns:1fr} .dx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))} .dx-attns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} .dx-attn{border-radius:12px;padding:6px 8px 6px 6px;font-size:11.5px;text-align:left;line-height:1.2} .dx-attn-ic{flex:none} .dx-ax{font-size:18px} .dx-kpi{padding:9px 13px 8px} }
 /* ---- Dashboard cards (Daily to-do, tenders) ---- */
 .db-ic{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#fdeadd;color:#c04a12}
 .db-ic svg{width:15px;height:15px}
@@ -2927,7 +2926,7 @@ function rDashboard(m){
   const asOn = new Date().toLocaleDateString('en-GB',{day:'2-digit', month:'2-digit', year:'numeric', timeZone:'Asia/Qatar'});
   const delta = () => '<span class="dx-delta"><i>As on</i> '+asOn+'</span>';
   const spark = (arr, color, id) => {
-    const w = 120, h = 36, max = Math.max(...arr), min = Math.min(0, ...arr), rng = (max-min) || 1;
+    const w = 120, h = 24, max = Math.max(...arr), min = Math.min(0, ...arr), rng = (max-min) || 1;
     const pts = arr.map((v,i)=>[i*(w/(arr.length-1)), h-3-((v-min)/rng)*(h-8)]);
     const line = pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
     const last = pts[pts.length-1];
@@ -2985,7 +2984,7 @@ function rDashboard(m){
       '</div></div>'+
     '<div class="dx-hero-r"><div class="dx-city">Doha, Qatar</div><div class="dx-clock num" id="db-clock">'+dohaTime()+'</div>'+
       '<div id="db-weather" class="dx-weather"><div class="db-skel" style="width:140px"></div></div>'+
-      (can('enquiries','edit')?'<button class="btn fire dx-cta" id="d-newenq">+ New enquiry</button>':'')+'</div>'+
+      '</div>'+
   '</section>'+
   '<div class="dx-kpis">'+
     kpiCard('dark '+(netProfit>=0?'pos':'neg'), 'stat', 'Net Profit / (Loss)', netProfit, '<div class="dx-kpi-f">'+delta(netM, true)+spark(netM, netProfit>=0?'#5fd3a0':'#ff8a7a', 'sp-n')+'</div>', 'placcount')+
@@ -3038,7 +3037,6 @@ function rDashboard(m){
       requestAnimationFrame(tick); });
   }
 
-  const ne = $('#d-newenq'); if(ne) ne.onclick = ()=>enquiryForm();
   $$('[data-go]',m).forEach(b=>{ b.onclick = ()=>nav(b.dataset.go); b.onkeydown = e=>{ if(e.key==='Enter') nav(b.dataset.go); }; });
   if(newsCard){
     $$('[data-wtab]',m).forEach(b=>b.onclick=()=>dtGoTab(b.dataset.wtab));
