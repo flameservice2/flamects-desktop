@@ -679,7 +679,7 @@ a{color:var(--fl2)}
 @media (max-width:980px){ .dx-row{grid-template-columns:1fr} .dx-tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:760px){ .dx-hero{flex-direction:column;padding:20px} .dx-hero h1{font-size:26px} .dx-hero-r{align-items:flex-start;text-align:left;min-width:0} .dx-weather{justify-content:flex-start} .dx-clock{font-size:36px} }
 @media (max-width:520px){ .dx-kpis{grid-template-columns:1fr} .dx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))} .dx-attns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} .dx-attn{border-radius:12px;padding:6px 8px 6px 6px;font-size:11.5px;text-align:left;line-height:1.2} .dx-attn-ic{flex:none} .dx-ax{font-size:18px} .dx-kpi{padding:14px 16px} }
-/* ---- Dashboard cards (Watch & Read, tenders) ---- */
+/* ---- Dashboard cards (Daily to-do, tenders) ---- */
 .db-ic{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#fdeadd;color:#c04a12}
 .db-ic svg{width:15px;height:15px}
 .db-card{display:flex;flex-direction:column;padding:14px 16px;min-width:0}
@@ -691,34 +691,8 @@ a{color:var(--fl2)}
 .db-tabs{display:flex;gap:2px;background:var(--paper);border-radius:9px;padding:3px;margin-left:6px}
 .db-tabs button{border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);padding:5px 12px;border-radius:7px;cursor:pointer}
 .db-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(33,26,20,.12)}
-.db-news a,.db-opp a.db-head{color:inherit;text-decoration:none}
-.db-feat{display:flex;gap:16px;padding:12px 0 14px;border-bottom:1px solid var(--line)}
-.db-feat img{flex:none;width:240px;height:140px;object-fit:cover;border-radius:10px;background:var(--paper)}
-.db-feat h4{font-family:'Sora';font-size:18px;line-height:1.3;letter-spacing:-.2px;margin:4px 0 6px}
-.db-feat p{font-size:13px;color:var(--ink2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
-.db-feat:hover h4,.db-head:hover .db-ht{color:#c04a12}
-.db-quote{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:linear-gradient(120deg,#fff6ee,#fdeadd)}
-.db-quote-m{font-family:'Sora';font-size:40px;line-height:.8;color:#ee6c2b}
-.db-quote-t{font-family:'Sora';font-size:15px;font-weight:600;line-height:1.4;color:var(--ink)}
-.db-quote-a{font-size:11.5px;color:#8a3a10;margin-top:4px}
-.db-vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin-top:12px}
-.db-vid{display:flex;flex-direction:column;gap:5px}
-.db-vid-th{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1a120d}
-.db-vid-th img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
-.db-vid:hover .db-vid-th img{transform:scale(1.04)}
-.db-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:15px;padding-left:3px;box-sizing:border-box}
-.db-vid:hover .db-play{background:#d9331f}
-.db-vid:hover .db-ht{color:#c04a12}
+.db-news a{color:inherit;text-decoration:none}
 .db-rsec{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
-.db-more{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#c04a12}
-.db-rrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:4px}
-.db-pod-img img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;margin-top:12px;background:var(--paper)}
-.db-otd-r{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #f0ede6;font-size:13px;line-height:1.4}
-.db-otd-r:last-child{border-bottom:0}
-.db-otd-r b{flex:none;min-width:40px;font-family:'Sora';font-size:12.5px;color:#c04a12}
-.db-ht{font-size:13.5px;font-weight:600;line-height:1.38;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px}
-.db-meta{display:flex;align-items:center;gap:8px}
-.db-src{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#c04a12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
 .db-temp{font-family:'Sora';font-size:30px;font-weight:700;letter-spacing:-1px;color:var(--ink)}
 .db-temp small{font-size:15px;color:var(--muted);margin-left:1px;vertical-align:top;position:relative;top:4px}
 .db-wx{font-weight:600;font-size:14px;margin-bottom:3px}
@@ -740,10 +714,71 @@ a{color:var(--fl2)}
 .db-skel{height:12px;border-radius:6px;margin:10px 0;background:linear-gradient(90deg,#f1ede6 25%,#e8e2d8 50%,#f1ede6 75%);background-size:200% 100%;animation:dbsk 1.2s infinite linear}
 .db-skel.big{height:120px}
 @keyframes dbsk{to{background-position:-200% 0}}
-@media (max-width:1180px){ .db-feat img{width:180px;height:112px} }
 @media (max-width:980px){ .db-row2{grid-template-columns:1fr} }
-@media (max-width:760px){ .db-vids{grid-template-columns:repeat(2,minmax(0,1fr))} .db-rrow{grid-template-columns:1fr} .db-heads{grid-template-columns:1fr} .db-feat{flex-direction:column} .db-feat img{width:100%;height:170px} .db-card-h{flex-wrap:wrap} }
+@media (max-width:760px){ .db-card-h{flex-wrap:wrap} }
 .db-card-h .tiny{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* ---- Dashboard: Daily to-do (brief, to-do, email, calendar) ---- */
+.db-row2.solo{grid-template-columns:minmax(0,560px)}
+.dt-empty{padding:16px 14px;margin:12px 0 4px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.5;color:var(--ink2)}
+.dt-empty b{display:block;font-size:14px;color:var(--ink);margin-bottom:2px}
+.dt-empty .db-link{font-size:13px}
+.dt-stale{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fff4e0;color:#8a5a00;font-size:12.5px;font-weight:600}
+.dt-brief{margin:12px 0 4px;padding:14px 16px;border-radius:12px;background:linear-gradient(120deg,#fff6ee,#fdeadd)}
+.dt-kind{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a3a10;font-weight:700}
+.dt-brief h4{font-family:'Sora';font-size:17px;line-height:1.35;letter-spacing:-.2px;margin:6px 0 4px;color:var(--ink)}
+.dt-brief ul{margin:6px 0 0;padding-left:18px}
+.dt-brief li{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:3px 0}
+.dt-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.dt-stat{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 12px;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.dt-stat b{font-family:'Sora';font-size:22px;line-height:1.1;color:var(--ink)}
+.dt-stat span{font-size:12px;color:var(--muted)}
+.dt-stat.hot b{color:#d9331f}
+.dt-stat:hover{border-color:#f0b48e;background:#fffaf5}
+.dt-next{display:flex;align-items:baseline;gap:10px;margin:10px 0 2px;padding:9px 12px;border-radius:10px;border:1px dashed #f0b48e;font-size:13px}
+.dt-next-l{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#c04a12;font-weight:700}
+.dt-next b{color:var(--ink)}
+.dt-next span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.dt-add{display:flex;gap:8px;margin:12px 0 2px}
+.dt-add #dt-add-t,.dt-add .dmy-t{flex:1;min-width:0;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:14px}
+.dt-add .dmy-t{width:100%;padding-right:34px}
+.dt-add #dt-add-t:focus,.dt-add .dmy-t:focus{outline:none;border-color:#f0b48e;box-shadow:0 0 0 3px #fdeadd}
+.dt-add .dmy{flex:none;width:160px}
+.dt-todo{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;border-bottom:1px solid #f0ede6;cursor:pointer}
+.dt-todo:last-of-type{border-bottom:0}
+.dt-todo input[type=checkbox]{flex:none;width:17px;height:17px;margin:2px 0 0;accent-color:#e8611f;cursor:pointer}
+.dt-tm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dt-tt{font-size:13.5px;font-weight:600;line-height:1.4;color:var(--ink)}
+.dt-todo.done .dt-tt{text-decoration:line-through;color:var(--muted);font-weight:500}
+.dt-chip{font-style:normal;font-size:10.5px;font-weight:700;color:#8a3a10;background:#fdeadd;border-radius:5px;padding:1px 6px;margin-right:4px;white-space:nowrap}
+.dt-chip.hot{color:#fff;background:#d9331f}
+.dt-del{flex:none;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 4px}
+.dt-del:hover{color:#d9331f}
+.dt-biz{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid #f0ede6;background:none;font:inherit;text-align:left;padding:8px 2px 8px 12px;cursor:pointer;position:relative}
+.dt-biz::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:#f0b48e}
+.dt-biz.late::before{background:#d9331f}
+.dt-biz:hover .dt-tt{color:#c04a12}
+.dt-none{padding:6px 2px}
+.dt-sum{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:13px;color:var(--ink2)}
+.dt-sum b{font-family:'Sora';color:var(--ink)}
+.dt-sum .hot b{color:#d9331f}
+.dt-mail,.dt-ev{display:flex;align-items:flex-start;gap:10px;padding:9px 2px 9px 12px;border-bottom:1px solid #f0ede6;position:relative}
+.dt-mail::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:2px;background:#bdb5a8}
+.dt-mail.k-reply::before{background:#d9331f}
+.dt-mail.k-customer::before{background:#2f6f9f}
+.dt-mail.k-money::before{background:#1f8a5b}
+.dt-mm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dt-mh{display:flex;align-items:baseline;gap:8px;min-width:0}
+.dt-mh b{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-mh .tiny{flex:none;margin-left:auto}
+.dt-ms{font-size:13px;font-weight:600;color:var(--ink2);line-height:1.4}
+.dt-act{font-size:12.5px;font-weight:600;color:#c04a12;line-height:1.4}
+.db-news .dt-mail .db-link,.db-news .dt-ev .db-link,.db-news .dt-todo .db-link{flex:none;align-self:center;color:#c04a12}
+.dt-ev{padding-left:2px}
+.dt-et{flex:none;width:58px;display:flex;flex-direction:column;font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+.dt-et span{font-size:11.5px;font-weight:500;color:var(--muted)}
+.dt-ev.past{opacity:.55}
+.dt-ev.live{background:#fff6ee;border-radius:10px}
+@media (max-width:760px){ .dt-stats{grid-template-columns:repeat(2,minmax(0,1fr))} .dt-add{flex-wrap:wrap} .dt-add #dt-add-t{flex-basis:100%} .dt-add .dmy{flex:1;width:auto} .db-card-h .db-tabs{order:5;margin-left:0;flex-wrap:wrap} }
 .dash-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media (max-width:920px){ .dash-row3{grid-template-columns:1fr} }
 .sticky-bar{position:sticky;top:0;z-index:10}
@@ -2421,6 +2456,8 @@ async function doLogin(uidRaw, pass){
   }
   MY_PROFILE = prof;
   await loadTeam();
+  const dataErr = await loadLiveAfterSignIn();
+  if(dataErr){ MY_PROFILE = null; TEAM = []; try{ await sb.auth.signOut(); }catch(e){} return dataErr; }
   await enterApp();
   logAudit('Sign in', prof.name);
   return null;
@@ -2498,6 +2535,7 @@ async function logout(){
   if(realtimeChan){ sb.removeChannel(realtimeChan); realtimeChan=null; }
   await sb.auth.signOut();
   MY_PROFILE = null; TEAM = [];
+  try{ delete dbMem.brief; localStorage.removeItem('flame.db.brief'); }catch(e){}   // sales mail summary stays with who may see it
   killCharts();
   $('#app').style.display = 'none'; $('#login').style.display = 'flex';
   $('#li-pass').value = '';
@@ -2935,6 +2973,14 @@ function rDashboard(m){
   })();
   const tot6r = revM.reduce((a,b)=>a+b,0), tot6e = expM.reduce((a,b)=>a+b,0);
 
+  const dt = dtOn(), cardTabs = dt ? DT_TABS : [];
+  if(!cardTabs.some(t=>t[0]===wrTab)) wrTab = cardTabs.length ? cardTabs[0][0] : '';
+  const newsCard = !cardTabs.length ? '' :
+    '<div class="card db-card db-news"><div class="db-card-h"><span class="db-ic">'+ICONS.rem+'</span><h3>Daily to-do</h3>'+
+      '<div class="db-tabs">'+cardTabs.map(t=>'<button data-wtab="'+t[0]+'" class="'+(wrTab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>'+
+      '<span class="tiny" id="db-news-at" style="margin-left:auto"></span><button class="db-link" id="db-news-re" title="Refresh">↻</button></div>'+
+      '<div id="db-news-b"></div></div>';
+
   m.innerHTML = appHeaderHTML()+
   '<div class="dx'+(anim?' dx-anim':'')+'">'+
   '<section class="dx-hero">'+
@@ -2964,15 +3010,11 @@ function rDashboard(m){
       '<div class="dx-chart-w">'+chart+'<div class="dx-tip" id="dx-tip"></div></div></div>'+
     '<div class="card dx-card dx-quick"><div class="dx-card-h"><div><h3>Quick access</h3><div class="tiny">Jump straight in</div></div></div><div class="dx-tiles">'+tiles+'</div></div>'+
   '</div>'+
-  // The Android app leaves out Watch & Read and Tenders & business
-  // requirements (PC only).
-  (ANDROID_APP ? '' :
-  '<div class="db-row2">'+
-    '<div class="card db-card db-news"><div class="db-card-h"><span class="db-ic">'+ICONS.stat+'</span><h3>Watch &amp; Read</h3>'+
-      '<div class="db-tabs">'+WR_TABS.map(t=>'<button data-wtab="'+t[0]+'"'+(wrTab===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div>'+
-      '<span class="tiny" id="db-news-at" style="margin-left:auto"></span><button class="db-link" id="db-news-re" title="Refresh">↻</button></div>'+
-      quoteHTML()+
-      '<div id="db-news-b"></div></div>'+
+  // Daily to-do (brief, to-do, email, calendar for sales@flamects.com).
+  // The Android app leaves out Tenders & business requirements (PC only).
+  (ANDROID_APP ? (newsCard ? '<div class="db-row2">'+newsCard+'</div>' : '') :
+  '<div class="db-row2'+(newsCard?'':' solo')+'">'+
+    newsCard+
     '<div class="db-side">'+
     '<div class="card db-card db-opp"><div class="db-card-h"><span class="db-ic">'+ICONS.qtn+'</span><h3>Tenders & business requirements</h3><span class="tiny">Qatar</span></div>'+
       OPP_GROUPS.map(g=>'<div class="db-portal-h">'+esc(g[0])+'</div>'+g[1].map(p=>'<a class="db-portal" href="'+p.url+'" target="_blank" rel="noopener noreferrer">'+
@@ -3010,56 +3052,28 @@ function rDashboard(m){
 
   const ne = $('#d-newenq'); if(ne) ne.onclick = ()=>enquiryForm();
   $$('[data-go]',m).forEach(b=>{ b.onclick = ()=>nav(b.dataset.go); b.onkeydown = e=>{ if(e.key==='Enter') nav(b.dataset.go); }; });
-  if(!ANDROID_APP){
-    $$('[data-wtab]',m).forEach(b=>b.onclick=()=>{ wrTab = b.dataset.wtab; $$('[data-wtab]',m).forEach(x=>x.classList.toggle('on', x===b)); showWR(false); });
-    $('#db-news-re').onclick = ()=>{ showWR(true); showDoha(true); };
-    showWR(false);
+  if(newsCard){
+    $$('[data-wtab]',m).forEach(b=>b.onclick=()=>dtGoTab(b.dataset.wtab));
+    $('#db-news-re').onclick = ()=>{ showDT(true); showDoha(true); };
+    showDT(false);
+    // The brief is re-read every 10 minutes while the Dashboard is open
+    // (Claude refreshes it every 3 hours).
+    clearInterval(window.__dtTimer);
+    window.__dtTimer = setInterval(()=>{ if(!document.getElementById('db-news-b')){ clearInterval(window.__dtTimer); return; }
+      showDT(false); }, 10*60000);
   }
   showDoha(false);
   clearInterval(window.__dbClock);
   window.__dbClock = setInterval(()=>{ const c = document.getElementById('db-clock'); if(!c){ clearInterval(window.__dbClock); return; } c.textContent = dohaTime(); }, 15000);
 }
 
-/* ---- Dashboard: Watch & Read, Doha weather ----
-   The installed app fetches the fixed sources in feeds.js through
-   app://flame/__feed/<key> (the main process does the download). The web
-   version reads the video feeds through rss2json and Wikipedia / the
-   weather site directly. Results are kept for a while (and in this
-   computer's storage) so the Dashboard opens instantly and still shows the
-   last list when offline. */
+/* ---- Dashboard: Doha weather ----
+   The installed app fetches the weather through app://flame/__feed/weather
+   (the main process does the download); the web version reads it
+   directly. Results are kept for a while (and in this computer's storage)
+   so the Dashboard opens instantly and still shows the last reading offline. */
 const FEED_URLS = {};
-const WR_TABS = [['watch','Watch'],['read','Read']];
-const WATCH_KEYS = ['yt-ted','yt-natgeo','yt-kurz','yt-aje','yt-bloomberg'];
-const FEED_SOURCE = {'yt-ted':'TED','yt-natgeo':'National Geographic','yt-kurz':'Kurzgesagt','yt-aje':'Al Jazeera English','yt-bloomberg':'Bloomberg'};
-let wrTab = 'watch';
-// Quote of the day: a fixed list, one per calendar day.
-const QUOTES = [
-  ['Well done is better than well said.','Benjamin Franklin'],
-  ['Price is what you pay. Value is what you get.','Warren Buffett'],
-  ['Rule No. 1: Never lose money. Rule No. 2: Never forget rule No. 1.','Warren Buffett'],
-  ['Your most unhappy customers are your greatest source of learning.','Bill Gates'],
-  ['The best way to predict the future is to invent it.','Alan Kay'],
-  ['Stay hungry, stay foolish.','Steve Jobs'],
-  ['Your time is limited, so don\'t waste it living someone else\'s life.','Steve Jobs'],
-  ['Chance favours only the prepared mind.','Louis Pasteur'],
-  ['Genius is one percent inspiration and ninety-nine percent perspiration.','Thomas Edison'],
-  ['A journey of a thousand miles begins with a single step.','Laozi'],
-  ['Knowing is not enough; we must apply. Willing is not enough; we must do.','Johann Wolfgang von Goethe'],
-  ['Do what you can, with what you have, where you are.','Theodore Roosevelt'],
-  ['Far and away the best prize that life offers is the chance to work hard at work worth doing.','Theodore Roosevelt'],
-  ['Control your destiny or someone else will.','Jack Welch'],
-  ['Trust in God, but tie your camel.','Arab proverb'],
-  ['Measure twice, cut once.','Proverb'],
-  ['The best time to plant a tree was twenty years ago. The second best time is now.','Proverb'],
-  ['Well begun is half done.','Proverb'],
-  ['If you want to go fast, go alone. If you want to go far, go together.','African proverb'],
-  ['Quality means doing it right when no one is looking.','Henry Ford']
-];
-function quoteHTML(){
-  const day = Math.floor((Date.now() + 3*3600000) / 86400000);   // changes at midnight Doha time
-  const q = QUOTES[day % QUOTES.length];
-  return '<div class="db-quote"><span class="db-quote-m">“</span><div><div class="db-quote-t">'+esc(q[0])+'</div><div class="db-quote-a">— '+esc(q[1])+' · Quote of the day</div></div></div>';
-}
+let wrTab = '';   // the Daily to-do card's open tab: brief / todo / mail / cal
 const dbMem = {};
 function dbStore(k, v){ if(v===undefined){ if(dbMem[k]) return dbMem[k]; try{ return dbMem[k] = JSON.parse(localStorage.getItem('flame.db.'+k)||'null'); }catch(e){ return null; } }
   dbMem[k] = v; try{ localStorage.setItem('flame.db.'+k, JSON.stringify(v)); }catch(e){} }
@@ -3077,112 +3091,6 @@ async function feedGet(key){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return await r.text();
   } finally { clearTimeout(t); }
-}
-function plainText(html){ try{ return (new DOMParser().parseFromString('<p>'+(html||'')+'</p>','text/html').body.textContent||'').replace(/\s+/g,' ').trim(); }catch(e){ return ''; } }
-function parseFeed(key, text){
-  const okLink = u => /^https?:\/\//i.test(u||'') ? u : '';
-  const out = [];
-  if(/^\s*\{/.test(text)){   // rss2json (web version)
-    const j = JSON.parse(text);
-    (j.items||[]).forEach(it=>out.push({title:it.title, link:okLink(it.link), date:Date.parse(String(it.pubDate||'').replace(' ','T')+'Z'), source:'', desc:plainText(it.description), img:okLink(it.thumbnail || (it.enclosure&&it.enclosure.link))}));
-  } else {
-    const doc = new DOMParser().parseFromString(text, 'text/xml');
-    doc.querySelectorAll('entry').forEach(it=>{   // Atom (YouTube channel feeds)
-      const g = n => { const e = it.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; };
-      const ln = [...it.getElementsByTagName('link')].find(l=>(l.getAttribute('rel')||'alternate')==='alternate');
-      const th = it.getElementsByTagNameNS('*','thumbnail')[0];
-      out.push({title:g('title'), link:okLink(ln&&ln.getAttribute('href')), date:Date.parse(g('published')), source:g('name'), desc:'', img:okLink(th&&th.getAttribute('url'))});
-    });
-    doc.querySelectorAll('item').forEach(it=>{
-      const g = n => { const e = it.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; };
-      const media = it.getElementsByTagNameNS('*','thumbnail')[0] || it.getElementsByTagNameNS('*','content')[0];
-      const enc = it.getElementsByTagName('enclosure')[0];
-      const src = it.getElementsByTagName('source')[0];
-      out.push({title:g('title'), link:okLink(g('link')), date:Date.parse(g('pubDate')), source:src?src.textContent.trim():'',
-        desc:src?'':plainText(g('description')), img:okLink((media&&media.getAttribute('url')) || (enc&&/image/.test(enc.getAttribute('type')||'')&&enc.getAttribute('url')))});
-    });
-  }
-  return out.filter(x=>x.title && x.link).map(x=>{
-    x.source = FEED_SOURCE[key] || x.source || '';
-    if(!(x.date>0)) x.date = 0;
-    return x;
-  });
-}
-async function loadFeeds(cacheKey, keys, force, max, keep){
-  const cached = dbStore(cacheKey);
-  if(!force && cached && Date.now()-cached.at < 15*60000) return cached;
-  const res = await Promise.allSettled(keys.map(k=>feedGet(k).then(t=>parseFeed(k,t))));
-  const seen = new Set(), items = [];
-  res.forEach(r=>{ if(r.status==='fulfilled') r.value.forEach(x=>{ const k = x.title.toLowerCase().slice(0,80); if(!seen.has(k) && (!keep || keep(x))){ seen.add(k); items.push(x); } }); });
-  if(!items.length){
-    if(cached) return Object.assign({}, cached, {stale:true});
-    if(res.some(r=>r.status==='fulfilled')){ const v = {at:Date.now(), items:[]}; dbStore(cacheKey, v); return v; }
-    throw new Error('offline');
-  }
-  items.sort((a,b)=>b.date-a.date);
-  const v = {at:Date.now(), items:items.slice(0,max)};
-  dbStore(cacheKey, v); return v;
-}
-function watchHTML(v){
-  if(!v.items.length) return '<div class="empty">No videos right now.</div>';
-  return '<div class="db-vids">'+v.items.map(x=>'<a class="db-vid" href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'+
-    '<span class="db-vid-th">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="db-play">▶</span></span>'+
-    '<span class="db-meta"><span class="db-src">'+esc(x.source)+'</span>'+(x.date?'<span class="tiny">'+agoText(x.date)+'</span>':'')+'</span>'+
-    '<span class="db-ht">'+esc(x.title)+'</span></a>').join('')+'</div>'+
-    (v.stale?'<div class="tiny" style="margin-top:8px">Offline — showing the last saved videos.</div>':'');
-}
-async function loadWatch(force){
-  const ck = 'watch', cached = dbStore(ck);   // also read by showWR via dbStore(wrTab)
-  if(!force && cached && Date.now()-cached.at < 30*60000) return cached;
-  const res = await Promise.allSettled(WATCH_KEYS.map(k=>feedGet(k).then(t=>parseFeed(k,t))));
-  // the two newest proper videos (no Shorts) from each channel, newest first
-  const items = [];
-  res.forEach(r=>{ if(r.status==='fulfilled') r.value.filter(x=>!/\/shorts\//.test(x.link)).sort((a,b)=>b.date-a.date).slice(0,2).forEach(x=>items.push(x)); });
-  if(!items.length){ if(cached) return Object.assign({}, cached, {stale:true}); throw new Error('offline'); }
-  items.sort((a,b)=>b.date-a.date);
-  const v = {at:Date.now(), items:items.slice(0,9)};
-  dbStore(ck, v); return v;
-}
-function readHTML(v){
-  const d = v.d || {}, ok = u => /^https?:\/\//i.test(u||'') ? u : '';
-  const link = x => ok(x && x.content_urls && x.content_urls.desktop && x.content_urls.desktop.page);
-  const a = (href, inner, cls) => href ? '<a class="'+cls+'" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>' : '<div class="'+cls+'">'+inner+'</div>';
-  let h = '';
-  const t = d.tfa;
-  if(t) h += '<div class="db-rsec">Today\'s featured article</div>'+a(link(t),
-    (t.thumbnail&&ok(t.thumbnail.source)?'<img src="'+esc(t.thumbnail.source)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+
-    '<div><h4>'+esc((t.titles&&t.titles.normalized)||t.title||'')+'</h4><p>'+esc(t.extract||'')+'</p><span class="db-more">Read the full article ↗</span></div>', 'db-feat'+(t.thumbnail?'':' noimg'));
-  const im = d.image;
-  const pic = im && ((im.image && ok(im.image.source)) || (im.thumbnail && ok(im.thumbnail.source)));
-  const otd = (d.onthisday||[]).slice(0,4);
-  h += '<div class="db-rrow">';
-  if(pic) h += '<div class="db-pod">'+a(ok(im.file_page), '<img src="'+esc(im.thumbnail&&ok(im.thumbnail.source)||pic)+'" alt="" loading="lazy" referrerpolicy="no-referrer">', 'db-pod-img')+
-    '<div class="db-rsec">Picture of the day</div><div class="tiny">'+esc(plainText(im.description&&(im.description.html||im.description.text)||'').slice(0,160))+'</div></div>';
-  if(otd.length) h += '<div class="db-otd"><div class="db-rsec">On this day</div>'+otd.map(e=>
-    '<div class="db-otd-r"><b class="num">'+esc(String(e.year||''))+'</b><span>'+esc(e.text||'')+'</span></div>').join('')+'</div>';
-  h += '</div>';
-  return (h || '<div class="empty">Nothing to read right now.</div>')+(v.stale?'<div class="tiny" style="margin-top:8px">Offline — showing the last saved page.</div>':'');
-}
-async function loadRead(force){
-  const ck = 'read', cached = dbStore(ck), today = todayISO();
-  if(!force && cached && cached.day===today && Date.now()-cached.at < 3*3600000) return cached;
-  try{ const v = {at:Date.now(), day:today, d:JSON.parse(await feedGet('wiki'))}; dbStore(ck, v); return v; }
-  catch(e){ if(cached) return Object.assign({}, cached, {stale:true}); throw e; }
-}
-async function showWR(force){
-  const box = document.getElementById('db-news-b'); if(!box) return;
-  const tab = wrTab, cached = dbStore(tab), html = tab==='watch' ? watchHTML : readHTML;
-  box.innerHTML = cached ? html(cached) : '<div class="db-skel big"></div>'+'<div class="db-skel"></div>'.repeat(4);
-  try{
-    const v = await (tab==='watch' ? loadWatch(force) : loadRead(force));
-    const b2 = document.getElementById('db-news-b'); if(!b2 || wrTab!==tab) return;
-    b2.innerHTML = html(v);
-    const at = document.getElementById('db-news-at'); if(at) at.textContent = v.stale ? 'offline' : 'Updated '+agoText(v.at);
-  }catch(e){
-    const b2 = document.getElementById('db-news-b'); if(!b2 || wrTab!==tab) return;
-    if(!cached) b2.innerHTML = '<div class="empty"><b>Could not load</b>Check the internet connection, then press ↻.</div>';
-    const at = document.getElementById('db-news-at'); if(at) at.textContent = 'offline';
-  }
 }
 const WX = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
 // Official tender portals in Qatar for Flame's lines of work (road work
@@ -3216,6 +3124,244 @@ async function showDoha(force){
       '<div><div class="db-wx">'+esc(WX[c.weather_code]||'—')+'</div>'+
       '<div class="tiny">H '+Math.round((d.temperature_2m_max||[])[0])+'° · L '+Math.round((d.temperature_2m_min||[])[0])+'° · Humidity '+Math.round(c.relative_humidity_2m)+'%</div></div>';
   }).catch(()=>{ const el = document.getElementById('db-weather'); if(el) el.innerHTML = '<div class="tiny">Weather is unavailable offline.</div>'; });
+}
+/* ---- Dashboard: Daily to-do (sales@flamects.com) ----
+   A Claude scheduled task reads the sales@flamects.com Outlook mail and
+   calendar every 3 hours and saves a brief in the shared database
+   (app_meta, key "daily_brief"). This card shows it next to the day's
+   FlameCTS to-dos (follow-ups and reminders due, vouchers waiting for
+   approval, new enquiries) and each person's own to-dos.
+   - Ticks on the brief's to-dos are shared: S.todoDone[id] = {by, at}.
+   - Own to-dos: S.todos = [{id, owner, text, due, done, doneAt, at}],
+     shown only to their owner.
+   - Seen by Super Admin, and by roles given "Daily to-do" on Users &
+     Roles → Role permissions (Admin by default).
+   Brief shape, version 1 (anything missing is simply not shown):
+   {v:1, mailbox, at, brief:{title, points:[...]},
+    todos:[{id, text, why, due, prio:'high'|'normal', from:'email'|'calendar', link}],
+    mail:{unread, scanned, hidden, groups:[{key:'reply'|'customer'|'money'|'fyi',
+          items:[{id, from, subject, at, summary, action, link}]}]},
+    calendar:[{id, start, end, allDay, title, where, online, who:[...], note, link}]} */
+const DT_TABS = [['brief','Brief'],['todo','To-do'],['mail','Email'],['cal','Calendar']];
+const DT_MAIL = {reply:'Needs reply', customer:'Customers & enquiries', money:'Invoices & payments', fyi:'For your information'};
+const DT_STALE_H = 7;   // a brief older than this means the 3-hourly update has stopped
+function dtOn(){ return can('dailytodo','view'); }
+function dtValid(b){ return !!(b && typeof b==='object' && b.v===1 && typeof b.mailbox==='string' && typeof b.at==='string'); }
+async function loadBrief(force){
+  const c = dbStore('brief');
+  if(!force && c && Date.now()-c.got < 10*60000) return c;
+  const { data, error } = await sb.from('app_meta').select('value').eq('key','daily_brief').maybeSingle();
+  if(error) throw error;
+  const v = {got:Date.now(), b: dtValid(data && data.value) ? data.value : null};
+  dbStore('brief', v); return v;
+}
+const dtLink = u => /^https:\/\//i.test(u||'') ? u : '';
+const dtArr = a => Array.isArray(a) ? a : [];
+const dtDay = iso => { const s = String(iso||''); if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('en-CA',{timeZone:'Asia/Qatar'}); };
+const dtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-GB',{hour:'2-digit', minute:'2-digit', timeZone:'Asia/Qatar'}); };
+const dtToday = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Qatar'});
+function dtDayName(day){
+  const t = dtToday(), n = Math.round((new Date(day+'T00:00:00Z') - new Date(t+'T00:00:00Z'))/86400000);
+  if(n===0) return 'Today'; if(n===1) return 'Tomorrow'; if(n===-1) return 'Yesterday';
+  return new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'short', timeZone:'UTC'});
+}
+function dtWhen(iso){
+  const d = new Date(iso); if(isNaN(d)) return '';
+  const day = dtDay(iso), t = dtToday();
+  return day===t ? dtTime(iso) : (dtDayName(day)==='Yesterday' ? 'Yesterday '+dtTime(iso) : new Date(iso).toLocaleDateString('en-GB',{day:'numeric', month:'short', timeZone:'Asia/Qatar'}));
+}
+function dtDueText(iso){
+  const d = daysUntil(iso);
+  if(isNaN(d)) return '';
+  return d<0 ? (-d)+' day'+(d<-1?'s':'')+' overdue' : d===0 ? 'Due today' : d===1 ? 'Due tomorrow' : 'Due '+fdate(iso);
+}
+// FlameCTS's own to-dos for today, from what the person can open.
+function dtBizTodos(){
+  const out = [];
+  if(can('followups','view')) (S.followups||[]).filter(f=>f.status!=='Done' && !f.deleted && f.due && daysUntil(f.due)<=0)
+    .sort((a,b)=>a.due.localeCompare(b.due)).slice(0,8).forEach(f=>out.push({go:'followups', text:'Follow up '+(f.party||'')+(f.subject?': '+f.subject:''),
+      sub:(f.amount?money(f.amount)+' · ':'')+dtDueText(f.due), late:daysUntil(f.due)<0}));
+  if(can('reminders','view')) (S.reminders||[]).filter(r=>!r.done && !r.deleted && r.due && daysUntil(r.due)<=0)
+    .sort((a,b)=>a.due.localeCompare(b.due)).slice(0,8).forEach(r=>out.push({go:'reminders', text:r.title||'Reminder',
+      sub:(r.amount?money(r.amount)+' · ':'')+dtDueText(r.due), late:daysUntil(r.due)<0}));
+  if(can('pendingapproval','view')){ const n = (S.vouchers||[]).filter(v=>v.approvalStatus==='Pending Approval').length;
+    if(n) out.push({go:'pendingapproval', text:n+' voucher'+(n>1?'s':'')+' waiting for approval', sub:'Pending Approval'}); }
+  if(can('enquiries','view')){ const n = (S.enquiries||[]).filter(e=>e.status==='New').length;
+    if(n) out.push({go:'enquiries', text:n+' new enquir'+(n>1?'ies':'y')+' to answer', sub:'Enquiries'}); }
+  return out;
+}
+function dtMine(){ const me = currentUser(); return (S.todos||[]).filter(x=>x && me && x.owner===me.id && !x.deleted); }
+function dtBriefTodos(b){ return dtArr(b && b.todos).filter(t=>t && t.id && t.text).slice(0,30); }
+function dtMailGroups(b){
+  const m = (b && b.mail) || {};
+  return dtArr(m.groups).filter(g=>g && DT_MAIL[g.key]).map(g=>({key:g.key, items:dtArr(g.items).filter(x=>x && (x.subject||x.from)).slice(0,15)})).filter(g=>g.items.length);
+}
+function dtEvents(b){
+  return dtArr(b && b.calendar).filter(e=>e && e.title && dtDay(e.start)).sort((a,c)=>String(a.start).localeCompare(String(c.start))).slice(0,40);
+}
+function dtNotConnected(){
+  return '<div class="dt-empty"><b>Outlook is not connected yet</b>The morning brief, email triage and calendar for sales@flamects.com appear here once Outlook is connected.'+
+    ' Your FlameCTS to-dos are already under <button class="db-link" data-dtgo="todo">To-do</button>.</div>';
+}
+function dtStale(b){
+  const h = (Date.now()-Date.parse(b.at))/3600000;
+  return h > DT_STALE_H ? '<div class="dt-stale">The last update was '+esc(agoText(Date.parse(b.at)))+'. The 3-hourly update may have stopped.</div>' : '';
+}
+function dtBriefHTML(b){
+  const biz = dtBizTodos(), done = S.todoDone || {};
+  const openT = dtBriefTodos(b).filter(t=>!done[t.id]).length + dtMine().filter(x=>!x.done).length;
+  const today = dtToday(), now = Date.now();
+  const evToday = dtEvents(b).filter(e=>dtDay(e.start)===today);
+  const reply = dtMailGroups(b).filter(g=>g.key==='reply').reduce((a,g)=>a+g.items.length,0);
+  const next = dtEvents(b).find(e=>!e.allDay && Date.parse(e.end||e.start) > now);
+  const stat = (n, lbl, tab, tone) => '<button class="dt-stat'+(n&&tone?' '+tone:'')+'" data-dtgo="'+tab+'"><b class="num">'+n+'</b><span>'+lbl+'</span></button>';
+  let h = '';
+  if(!b) h += dtNotConnected();
+  else {
+    const hr = Number(new Date(b.at).toLocaleString('en-GB',{hour:'2-digit', hour12:false, timeZone:'Asia/Qatar'}));
+    const kind = hr<11 ? 'Morning brief' : (hr<17 ? 'Afternoon update' : 'Evening update');
+    h += dtStale(b)+'<div class="dt-brief"><div class="dt-kind">'+kind+' · '+esc(dtDayName(dtDay(b.at)))+' '+esc(dtTime(b.at))+'</div>'+
+      (b.brief && b.brief.title ? '<h4>'+esc(b.brief.title)+'</h4>' : '')+
+      (dtArr(b.brief && b.brief.points).length ? '<ul>'+dtArr(b.brief.points).slice(0,8).map(p=>'<li>'+esc(String(p))+'</li>').join('')+'</ul>' : '')+'</div>';
+  }
+  h += '<div class="dt-stats">'+
+    (b ? stat(evToday.length, 'meeting'+(evToday.length===1?'':'s')+' today', 'cal') + stat(reply, 'email'+(reply===1?'':'s')+' need a reply', 'mail', 'hot') : '')+
+    stat(openT, 'to-do'+(openT===1?'':'s')+' open', 'todo')+
+    stat(biz.length, 'FlameCTS item'+(biz.length===1?'':'s')+' due', 'todo', biz.some(x=>x.late)?'hot':'')+'</div>';
+  if(next) h += '<div class="dt-next"><span class="dt-next-l">'+(Date.parse(next.start)<=now?'Now':'Next')+'</span><b class="num">'+esc(dtDay(next.start)===today?dtTime(next.start):dtDayName(dtDay(next.start))+' '+dtTime(next.start))+'</b>'+
+    '<span>'+esc(next.title)+(next.where?' · '+esc(next.where):'')+'</span></div>';
+  return h;
+}
+function dtTodoHTML(b){
+  const done = S.todoDone || {}, bt = dtBriefTodos(b), biz = dtBizTodos(), mine = dtMine();
+  const row = (id, kind, isDone, text, sub, extra) => '<label class="dt-todo'+(isDone?' done':'')+'"><input type="checkbox" data-dt'+kind+'="'+esc(id)+'"'+(isDone?' checked':'')+'>'+
+    '<span class="dt-tm"><span class="dt-tt">'+esc(text)+'</span>'+(sub?'<span class="tiny">'+sub+'</span>':'')+'</span>'+(extra||'')+'</label>';
+  let h = '<form class="dt-add" id="dt-add"><input id="dt-add-t" maxlength="200" placeholder="Add your own to-do…" autocomplete="off"><input type="date" id="dt-add-d" title="Due date (optional)"><button class="btn fire" type="submit">Add</button></form>';
+  if(b){
+    const open = bt.filter(t=>!done[t.id]), closed = bt.filter(t=>done[t.id]);
+    h += '<div class="db-rsec">From email &amp; calendar</div>';
+    h += (open.concat(closed).map(t=>{
+      const subs = [];
+      if(t.prio==='high') subs.push('<i class="dt-chip hot">Important</i>');
+      if(t.due) subs.push('<i class="dt-chip">'+esc(dtDueText(String(t.due).slice(0,10)))+'</i>');
+      if(t.why) subs.push(esc(t.why));
+      if(done[t.id]) subs.push('Done by '+esc(done[t.id].by||'')+' '+esc(agoText(Date.parse(done[t.id].at))));
+      const l = dtLink(t.link);
+      return row(t.id, 'b', !!done[t.id], t.text, subs.join(' '), l?'<a class="db-link" href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">Open ↗</a>':'');
+    }).join('') || '<div class="tiny dt-none">Nothing to do from the mailbox right now.</div>');
+  }
+  h += '<div class="db-rsec">In FlameCTS</div>';
+  h += biz.map(x=>'<button class="dt-biz'+(x.late?' late':'')+'" data-go="'+x.go+'"><span class="dt-tm"><span class="dt-tt">'+esc(x.text)+'</span><span class="tiny">'+esc(x.sub||'')+'</span></span><span class="db-portal-go">Open →</span></button>').join('')
+    || '<div class="tiny dt-none">Nothing due in FlameCTS today.</div>';
+  h += '<div class="db-rsec">My to-dos</div>';
+  const mo = mine.filter(x=>!x.done).sort((a,c)=>String(a.due||'9').localeCompare(String(c.due||'9'))), md = mine.filter(x=>x.done);
+  h += mo.concat(md).map(x=>row(x.id, 'm', !!x.done, x.text, x.due?'<i class="dt-chip'+(!x.done&&daysUntil(x.due)<0?' hot':'')+'">'+esc(dtDueText(x.due))+'</i>':'',
+      '<button class="dt-del" data-dtdel="'+esc(x.id)+'" title="Delete" aria-label="Delete">×</button>')).join('')
+    || '<div class="tiny dt-none">Add anything else you want to get done today.</div>';
+  if(!b) h = dtNotConnected() + h;
+  return h;
+}
+function dtMailHTML(b){
+  if(!b) return dtNotConnected();
+  const m = b.mail || {}, groups = dtMailGroups(b);
+  const reply = groups.filter(g=>g.key==='reply').reduce((a,g)=>a+g.items.length,0);
+  let h = dtStale(b)+'<div class="dt-sum">'+
+    (m.unread!=null?'<span><b class="num">'+esc(String(m.unread))+'</b> unread</span>':'')+
+    '<span class="'+(reply?'hot':'')+'"><b class="num">'+reply+'</b> need a reply</span>'+
+    (m.hidden?'<span><b class="num">'+esc(String(m.hidden))+'</b> newsletters and notifications left out</span>':'')+'</div>';
+  const order = ['reply','customer','money','fyi'];
+  groups.sort((a,c)=>order.indexOf(a.key)-order.indexOf(c.key));
+  h += groups.map(g=>'<div class="db-rsec">'+esc(DT_MAIL[g.key])+' <span class="num">'+g.items.length+'</span></div>'+g.items.map(x=>{
+    const l = dtLink(x.link);
+    return '<div class="dt-mail k-'+g.key+'"><div class="dt-mm"><div class="dt-mh"><b>'+esc(x.from||'')+'</b><span class="tiny">'+esc(dtWhen(x.at))+'</span></div>'+
+      '<div class="dt-ms">'+esc(x.subject||'')+'</div>'+(x.summary?'<div class="tiny">'+esc(x.summary)+'</div>':'')+
+      (x.action?'<div class="dt-act">→ '+esc(x.action)+'</div>':'')+'</div>'+
+      (l?'<a class="db-link" href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">Open ↗</a>':'')+'</div>';
+  }).join('')).join('') || '<div class="dt-empty"><b>Inbox is clear</b>Nothing in sales@flamects.com needs attention right now.</div>';
+  return h;
+}
+function dtCalHTML(b){
+  if(!b) return dtNotConnected();
+  const ev = dtEvents(b), now = Date.now(), days = [];
+  ev.forEach(e=>{ const d = dtDay(e.start); let g = days.find(x=>x.d===d); if(!g){ g = {d, ev:[]}; days.push(g); } g.ev.push(e); });
+  const nextId = (ev.find(e=>!e.allDay && Date.parse(e.start) > now) || {}).id;
+  let h = dtStale(b);
+  h += days.map(g=>'<div class="db-rsec">'+esc(dtDayName(g.d))+'</div>'+g.ev.map(e=>{
+    const s = Date.parse(e.start), en = Date.parse(e.end||e.start);
+    const past = !e.allDay && en < now, live = !e.allDay && s <= now && en > now;
+    const who = dtArr(e.who).map(String), l = dtLink(e.link);
+    return '<div class="dt-ev'+(past?' past':'')+(live?' live':'')+'"><div class="dt-et num">'+(e.allDay?'All day':esc(dtTime(e.start))+(e.end?'<span>'+esc(dtTime(e.end))+'</span>':''))+'</div>'+
+      '<div class="dt-mm"><div class="dt-mh"><b>'+esc(e.title)+'</b>'+(live?'<i class="dt-chip hot">Now</i>':(e.id&&e.id===nextId?'<i class="dt-chip">Next</i>':''))+'</div>'+
+      ((e.where||e.online)?'<div class="tiny">'+esc(e.where||'')+(e.online?(e.where?' · ':'')+'Online meeting':'')+'</div>':'')+
+      (who.length?'<div class="tiny">With '+esc(who.slice(0,4).join(', '))+(who.length>4?' +'+(who.length-4):'')+'</div>':'')+
+      (e.note?'<div class="dt-act">→ '+esc(e.note)+'</div>':'')+'</div>'+
+      (l?'<a class="db-link" href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">Open ↗</a>':'')+'</div>';
+  }).join('')).join('') || '<div class="dt-empty"><b>No meetings</b>Nothing on the sales@flamects.com calendar for the next few days.</div>';
+  return h;
+}
+function dtHTML(tab, b){
+  return tab==='todo' ? dtTodoHTML(b) : tab==='mail' ? dtMailHTML(b) : tab==='cal' ? dtCalHTML(b) : dtBriefHTML(b);
+}
+function dtSave(){ save(); }
+function dtBind(box){
+  $$('[data-dtgo]', box).forEach(x=>x.onclick=e=>{ e.preventDefault(); dtGoTab(x.dataset.dtgo); });
+  $$('[data-go]', box).forEach(x=>x.onclick=()=>nav(x.dataset.go));
+  const me = currentUser();
+  $$('[data-dtb]', box).forEach(cb=>cb.onchange=()=>{
+    S.todoDone = S.todoDone || {};
+    if(cb.checked) S.todoDone[cb.dataset.dtb] = {by:me?me.name:'', at:new Date().toISOString()};
+    else delete S.todoDone[cb.dataset.dtb];
+    // keep the list short: ticks older than two weeks are dropped
+    const cut = Date.now()-14*86400000;
+    Object.keys(S.todoDone).forEach(k=>{ if(Date.parse(S.todoDone[k].at) < cut) delete S.todoDone[k]; });
+    dtSave(); showDT(false);
+  });
+  $$('[data-dtm]', box).forEach(cb=>cb.onchange=()=>{
+    const x = (S.todos||[]).find(t=>t.id===cb.dataset.dtm); if(!x) return;
+    x.done = cb.checked; x.doneAt = cb.checked ? new Date().toISOString() : '';
+    dtSave(); showDT(false);
+  });
+  $$('[data-dtdel]', box).forEach(bt=>bt.onclick=e=>{
+    e.preventDefault(); e.stopPropagation();
+    S.todos = (S.todos||[]).filter(t=>t.id!==bt.dataset.dtdel);
+    dtSave(); showDT(false);
+  });
+  const f = $('#dt-add', box);
+  if(f) f.onsubmit = e=>{
+    e.preventDefault();
+    const t = $('#dt-add-t', box).value.trim(), d = $('#dt-add-d', box).value;
+    if(!t || !me) return;
+    // finished to-dos are cleared after a week
+    const cut = Date.now()-7*86400000;
+    S.todos = (S.todos||[]).filter(x=>!(x.done && Date.parse(x.doneAt) < cut));
+    S.todos.push({id:uid('td'), owner:me.id, text:t.slice(0,200), due:d||'', done:false, doneAt:'', at:new Date().toISOString()});
+    $('#dt-add-t', box).value = ''; $('#dt-add-d', box).value = '';
+    dtSave(); showDT(false);
+    const inp = document.getElementById('dt-add-t'); if(inp) inp.focus();
+  };
+}
+function dtGoTab(tab){
+  wrTab = tab;
+  $$('[data-wtab]').forEach(x=>x.classList.toggle('on', x.dataset.wtab===tab));
+  showDT(false);
+}
+async function showDT(force){
+  const box = document.getElementById('db-news-b'); if(!box) return;
+  const tab = wrTab, c = dbStore('brief');
+  const paint = v => {
+    const b2 = document.getElementById('db-news-b'); if(!b2 || wrTab!==tab) return;
+    const a = document.activeElement;
+    if(a && b2.contains(a) && a.tagName==='INPUT' && a.value) return;   // don't wipe a to-do being typed
+    b2.innerHTML = dtHTML(tab, v ? v.b : null); dtBind(b2);
+    const at = document.getElementById('db-news-at');
+    if(at) at.textContent = v && v.b ? 'Updated '+dtWhen(v.b.at) : '';
+  };
+  if(c) paint(c); else { box.innerHTML = '<div class="db-skel big"></div>'+'<div class="db-skel"></div>'.repeat(3); }
+  try{ const v = await loadBrief(force); if(force || !c || JSON.stringify(v.b)!==JSON.stringify(c.b)) paint(v); }
+  catch(e){
+    if(!c){ const b2 = document.getElementById('db-news-b'); if(b2 && wrTab===tab){ b2.innerHTML = dtHTML(tab, null); dtBind(b2); } }
+    const at = document.getElementById('db-news-at'); if(at) at.textContent = 'offline';
+  }
 }
 function kpi(lbl, val, sub, cls, navId){
   const clickable = navId ? ' clickable" tabindex="0" role="button" onclick="nav(\''+navId+'\')" onkeydown="if(event.key===\'Enter\')nav(\''+navId+'\')' : '';
@@ -8953,7 +9099,7 @@ function ensureAdminRole(){
   let changed = false;
   if(!S.perms.Admin){ S.perms.Admin = {}; changed = true; }
   NAV.filter(n=>n.id && !n.sub).forEach(n=>{ if(S.perms.Admin[n.id]===undefined){ S.perms.Admin[n.id] = 'edit'; changed = true; } });
-  ['receipts','payments'].forEach(k=>{ if(S.perms.Admin[k]===undefined){ S.perms.Admin[k] = 'edit'; changed = true; } });
+  ['receipts','payments','dailytodo'].forEach(k=>{ if(S.perms.Admin[k]===undefined){ S.perms.Admin[k] = 'edit'; changed = true; } });
   return changed;
 }
 let usrTab = 'users';
@@ -8994,7 +9140,7 @@ function rUsers(m){
     });
   }
   if(usrTab==='perms'){
-    const mods = NAV.filter(n=>n.id && !n.sub).map(n=>[n.id,n.t]);
+    const mods = NAV.filter(n=>n.id && !n.sub).map(n=>[n.id,n.t]).concat([['dailytodo','Daily to-do (sales@ mail & calendar)']]);
     host.innerHTML = '<div class="card tbl-wrap"><table class="tbl perm-grid"><thead><tr><th>Module</th><th>Super Admin</th><th>Admin</th><th>Manager</th><th>Staff</th></tr></thead><tbody>'+
       mods.map(md=>'<tr><td style="text-align:left"><b>'+esc(md[1])+'</b></td><td><span class="chip c-ok">Full</span></td>'+
         ['Admin','Manager','Staff'].map(role=>'<td><select data-role="'+role+'" data-mod="'+md[0]+'"'+(superAdmin?'':' disabled')+'>'+
@@ -9520,8 +9666,17 @@ function backupJSON(){
 /* =====================================================================
    BOOT
    ===================================================================== */
+// True once S holds the shared data read from the server in this session.
+let liveLoaded = false;
+// Before signing in this only uses data that came from the server: the live
+// copy if it can be read in time, otherwise this PC's own saved copy of it.
+// A new PC has neither, so S stays empty until loadLiveAfterSignIn() reads
+// the shared data. (It used to fill in the built-in sample data here, and
+// the first save after signing in then mixed that sample into the real
+// data for everyone -- different Trial Balance and Balance Sheet figures.)
 async function loadSharedState(){
-  const cached = Store.cacheRead();
+  const c = Store.cacheRead();
+  const cached = c && c._rev ? c : null;
 
   // The Supabase client retries transient network failures internally
   // (several seconds of backoff) before giving up. We don't want the app
@@ -9533,10 +9688,7 @@ async function loadSharedState(){
       const remote = await Store.loadRemote();
       Store.online = true;
       if(remote){ Store.cacheWrite(remote); return remote; }
-      const fresh = seed();
-      await Store.saveRemote(fresh);
-      Store.cacheWrite(fresh);
-      return fresh;
+      return null;   // nothing readable before signing in
     }catch(e){
       Store.online = false;
       return null;
@@ -9549,17 +9701,203 @@ async function loadSharedState(){
   if(first === 'timeout'){
     Store.online = false; // presumed offline until the background attempt proves otherwise
     remotePromise.then(remote => {
-      if(remote){ S = remote; if(MY_PROFILE) render(); } // adopt live data once it arrives
+      // adopt live data once it arrives (unless signing in already loaded a newer read)
+      if(remote && !liveLoaded){ S = remote; liveLoaded = true; try{ upgradeState(); }catch(e){ console.error('Flame upgrade error:', e); } if(MY_PROFILE) render(); }
     });
-    return cached || seed();
+    return cached;
   }
-  return first || cached || seed();
+  if(first){ liveLoaded = true; return first; }
+  return cached;
+}
+// Called right after signing in, before the app opens: makes sure S is the
+// shared data from the server. Returns an error message, or null when ready.
+async function loadLiveAfterSignIn(){
+  if(liveLoaded && S) return null;
+  try{
+    const remote = await Store.loadRemote();
+    Store.online = true;
+    if(remote){ S = remote; liveLoaded = true; Store.cacheWrite(S); upgradeState(); return null; }
+    // Nothing on the server at all: only the very first sign-in of a new
+    // company (its first Super Admin) starts from the built-in data.
+    if(MY_PROFILE && MY_PROFILE.role==='Super Admin' && TEAM.length<=1){
+      S = seed(); liveLoaded = true; upgradeState();
+      await Store.saveRemote(S); Store.cacheWrite(S);
+      return null;
+    }
+    return 'Signed in, but no company data was found on the server. Nothing has been changed. Contact your Super Admin.';
+  }catch(e){
+    Store.online = false;
+    if(S && S._rev) return null;   // offline: carry on with this PC's own copy of the shared data
+    S = null;
+    return 'Signed in, but your company data could not be loaded on this PC. Check the internet connection and sign in again.';
+  }
 }
 function setLoginBusy(busy, msg){
   const btn = $('#li-submit'); if(btn) btn.disabled = busy;
   const c = $('#li-conn'); if(c) c.textContent = msg || '';
 }
 
+// Brings a loaded copy of the shared data up to date with this version
+// (fields and codes added by later versions). Safe to run more than once.
+function upgradeState(){
+  // Fill in any fields that didn't exist yet in an older saved copy of
+  // the shared data, so upgrades never lose existing bookings/ledger/etc.
+  if(!S.bookNames) S.bookNames = ['Alex & Bijo','Benson','Kenza','Stanly'];
+  if(S.bookEntries) S.bookEntries.forEach(e => { if(!e.id) e.id = uid('be'); });
+  if(!S.categories) S.categories = seed().categories;
+  if(!S.txnTypes) S.txnTypes = seed().txnTypes;
+  if(!S.masterCodes) S.masterCodes = seed().masterCodes;
+  if(S.masterCodes) S.masterCodes.forEach(g => { if(!g.id) g.id = uid('mc'); if(!g.subs) g.subs = []; g.subs.forEach(s => { if(!s.id) s.id = uid('mcs'); }); });
+  if(S.masterCodes) MC_FIXED.forEach(code => { if(!S.masterCodes.find(g=>g.code===code)) S.masterCodes.push({id:uid('mc'), code, name:'', subs:[]}); });
+  // Backfill Main/Sub Codes the Accounting pages need (chart of accounts
+  // for Ledger/Invoices/Receipts/Payments/Partner Books/Salaries). Safe
+  // to run every boot — it only adds codes that are missing.
+  if(S.masterCodes && ensureAccountingCodes()) save();
+  if(S.masterCodes && ensureUserChartOfAccounts()) save();
+  if(!S.employees) S.employees = [...new Set(S.salaries.map(s=>s.employee).filter(Boolean))];
+  if(S.meta) S.meta.company = 'Flame Contracting Trading & Service WLL';
+  if(S.meta && !S.meta.crNo) S.meta.crNo = '82251';
+  if(S.meta && !S.meta.clNo) S.meta.clNo = '124686';
+  if(S.meta && !S.meta.establishmentNo) S.meta.establishmentNo = '16-1161-00';
+  if(!S.customers) S.customers = {};
+  if(S.raviSettlements) S.raviSettlements.forEach(r=>{ if(!r.id) r.id = uid('rvs'); });
+  if(S.bookNames && !S.bookNames.includes('Driver — Ravi')) S.bookNames.push('Driver — Ravi');
+  if(!S.messages) S.messages = [];
+  if(!S.contacts) S.contacts = [];
+  // Third vehicle (plate 685541) has its own Sub Codes reserved on the
+  // Master Code page (4102/5102/5202/5302/5402) but wasn't in the
+  // Equipment list yet on older saved data — add a placeholder record so
+  // it shows up in Fuel Tracking / Equipment Listings / bookings and can
+  // be matched against the Ledger the moment entries exist for it.
+  if(S.equipment && !S.equipment.find(e=>e.plate==='685541')){
+    S.equipment.push({id:uid('eq'), name:'Vehicle 685541', plate:'685541', category:'',
+      desc:'Placeholder vehicle record for plate 685541 — reserved on the Master Code chart of accounts but not yet matched to any General Ledger or Detailed Trial Balance transaction. Update this record with the vehicle\'s real name, category and day rate once known.',
+      specs:'', terms:'', dayRate:0, status:'Available', images:[], created:todayISO()});
+  }
+  // Second entry for plate 874281 — mirrors the 685541 fallback above so
+  // existing saved data also picks up the extra 'Vehicle 874281'
+  // placeholder record (added alongside the existing Montero Sports
+  // record) without waiting for a fresh install. Checked by id, not
+  // plate, since plate 874281 is already in use by eq_montero.
+  if(S.equipment && !S.equipment.find(e=>e.id==='eq_874281_2')){
+    S.equipment.push({id:'eq_874281_2', name:'Vehicle 874281', plate:'874281', category:'',
+      desc:'Placeholder vehicle record for plate 874281, added alongside the existing Montero Sports record. Update this record with the vehicle\'s real name, category and day rate once known.',
+      specs:'', terms:'', dayRate:0, status:'Available', images:[], created:todayISO()});
+  }
+  if(!S.fuelLogs) S.fuelLogs = [];
+  // One spelling per regular driver (e.g. "AyoobKhan" -> "Ayoob Khan").
+  if(mergeFuelDriverNames()) save();
+  // Backfill the correct per-vehicle Main/Sub Code onto any Rental Income
+  // receipt that's missing one (see ensureReceiptLedgerCodes() above) —
+  // run after the equipment placeholders above so 685541/874281's own
+  // records exist to match against. Safe every boot; only fills gaps.
+  if(S.masterCodes && ensureReceiptLedgerCodes()) save();
+  if(!S.timesheets) S.timesheets = [];
+  if(!S.advances) S.advances = [];
+  if(!S.coverLetters) S.coverLetters = [];
+  if(S.meta && syncSeqCounters()) save();
+  // The old default invoice note is no longer used (Stan, 01/12/2026);
+  // remove it once from invoices whose note is exactly that sentence.
+  if(S.meta && !S.meta.invNoteCleanV1){
+    (S.invoices||[]).forEach(v=>{ if(String(v.notes||'').trim()==='Payment by cash or bank transfer to Doha Bank current account.') v.notes=''; });
+    S.meta.invNoteCleanV1 = true;
+    save();
+  }
+  // Stan's Road Work Support Vehicle cover letter (29/11/2026), added once.
+  if(S.meta && !S.meta.covSamplesV2){
+    if(!S.coverLetters.find(c=>c.id==='cvsmp_rsv')) S.coverLetters.push({id:'cvsmp_rsv', created:'2026-11-29T20:15:04Z', body:"Dear Sir/Madam,\n\nThank you for your inquiry regarding the supply of a Road Work Support Vehicle with Driver and Fuel.\n\nPlease find our quotation attached. It includes our rates, the terms and conditions, and the details of the vehicle we propose to supply.\nWe are confident that our vehicle and services will meet your project requirements. We are ready to mobilize as soon as we receive confirmation.\nPlease issue the Local Purchase Order (LPO) at your earliest convenience so we can start the work without delay.\n\nIf you have any questions or need anything else, please contact us. We look forward to working with you.\n\nThank you for considering us."});
+    S.meta.covSamplesV2 = true;
+    save();
+  }
+  // 1.68.0 also added a general "Quotation submission" letter Stan did not
+  // ask for; it is removed once unless it was edited.
+  if(S.meta && !S.meta.covCleanV3){
+    S.coverLetters = S.coverLetters.filter(c=>!(c.id==='cvsmp_qtn' && c.body===CV_DEFAULT_BODY));
+    S.meta.covCleanV3 = true;
+    save();
+  }
+  // Headings came in 1.70.0: give Stan's first letter its heading once.
+  if(S.meta && !S.meta.covHeadV4){
+    const r = S.coverLetters.find(c=>c.id==='cvsmp_rsv');
+    if(r && !String(r.heading||'').trim()) r.heading = 'Road Work Support Vehicle with Driver and Fuel';
+    S.meta.covHeadV4 = true;
+    save();
+  }
+  if(!S.quotations) S.quotations = [];
+  if(S.meta && S.meta.seq && S.meta.seq.qtn===undefined) S.meta.seq.qtn = 1;
+  // Starter sample quotations (Quotations -> Sample), added once. Fixed
+  // ids so two devices adding them at the same time merge into one set,
+  // and the meta flag stops a deleted sample from coming back. Rates are
+  // left at 0 to be filled in; "Use" asks for a rate before saving.
+  if(S.meta && !S.meta.qtnSamplesV1){
+    [['qsmp_rsv','Road Support Vehicle with driver (arrow board & beacon lights)'],
+     ['qsmp_tanker','Water Tanker with driver'],
+     ['qsmp_boom','Boom Truck with operator'],
+     ['qsmp_tma','TMA Vehicle (Truck Mounted Attenuator) with driver']].forEach((x,i)=>{
+      if(S.quotations.find(q=>q.id===x[0])) return;
+      S.quotations.push({id:x[0], no:'SAMPLE-'+String(i+1).padStart(3,'0'), sample:true, date:todayISO(), validUntil:addDaysISO(todayISO(),5),
+        company:'', attn:'', items:[{desc:x[1], qty:1, days:1, period:['Day'], rate:0}], period:['Day'], notes:'', attachSeal:false, attachSign:false});
+    });
+    if(S.meta.seq) S.meta.seq.qsmp = Math.max(S.meta.seq.qsmp||0, 4);
+    S.meta.qtnSamplesV1 = true;
+    save();
+  }
+  // Backfill: invoices don't carry their own due date any more -- the due
+  // date is always the invoice date (see invoiceForm's onSave, which sets
+  // v.due=v.date on every create/edit). Invoices saved before that change
+  // (e.g. INV-2026-011, whose due date was still a month past its 30 Aug
+  // 2026 invoice date) can be out of step; straighten those out here so
+  // every invoice follows the same rule without needing to be re-opened
+  // and re-saved by hand. Safe to run every boot -- a no-op once fixed.
+  if(S.invoices){
+    let dueFixed = false;
+    S.invoices.forEach(v=>{ if(v.due !== v.date){ v.due = v.date; dueFixed = true; } });
+    if(dueFixed) save();
+  }
+  if(S.perms){
+    if(S.perms.Manager && S.perms.Manager.quotations===undefined) S.perms.Manager.quotations = 'edit';
+    if(S.perms.Staff && S.perms.Staff.quotations===undefined) S.perms.Staff.quotations = 'edit';
+    // New "Print / Pending Approval" page -- carry over the same level
+    // an existing install already has on Receipts, so nobody who could
+    // see receipt vouchers before suddenly loses the ability to see
+    // which ones are waiting on approval.
+    if(S.perms.Manager && S.perms.Manager.pendingapproval===undefined) S.perms.Manager.pendingapproval = S.perms.Manager.receipts!==undefined ? S.perms.Manager.receipts : 'edit';
+    if(S.perms.Staff && S.perms.Staff.pendingapproval===undefined) S.perms.Staff.pendingapproval = S.perms.Staff.receipts!==undefined ? S.perms.Staff.receipts : 'view';
+    // The standalone "Business / Customers" page/permission was removed --
+    // any leftover S.perms[role].customers from an older install is just
+    // an unused key now (nothing reads it), left in place rather than
+    // deleted so this stays a pure no-op migration step.
+    ensureAdminRole();
+    if(S.perms.Manager && S.perms.Manager.contacts===undefined) S.perms.Manager.contacts = 'edit';
+    if(S.perms.Staff && S.perms.Staff.contacts===undefined) S.perms.Staff.contacts = 'edit';
+    if(S.perms.Manager && S.perms.Manager.fuel===undefined) S.perms.Manager.fuel = 'edit';
+    if(S.perms.Staff && S.perms.Staff.fuel===undefined) S.perms.Staff.fuel = 'edit';
+    // New Business / Time Sheet page -- same access as Petrol Tracking.
+    if(S.perms.Manager && S.perms.Manager.timesheet===undefined) S.perms.Manager.timesheet = S.perms.Manager.fuel || 'edit';
+    if(S.perms.Staff && S.perms.Staff.timesheet===undefined) S.perms.Staff.timesheet = S.perms.Staff.fuel || 'edit';
+    // Business / Letter Head -- same access as Quotations.
+    if(S.perms.Manager && S.perms.Manager.letterhead===undefined) S.perms.Manager.letterhead = S.perms.Manager.quotations || 'edit';
+    if(S.perms.Staff && S.perms.Staff.letterhead===undefined) S.perms.Staff.letterhead = S.perms.Staff.quotations || 'edit';
+    // General / Cover Letter -- same access as Quotations.
+    if(S.perms.Manager && S.perms.Manager.coverletter===undefined) S.perms.Manager.coverletter = S.perms.Manager.quotations || 'edit';
+    if(S.perms.Staff && S.perms.Staff.coverletter===undefined) S.perms.Staff.coverletter = S.perms.Staff.quotations || 'edit';
+    // Business / Advance Payment -- same access as Payments.
+    if(S.perms.Manager && S.perms.Manager.advance===undefined) S.perms.Manager.advance = S.perms.Manager.payments || 'edit';
+    if(S.perms.Staff && S.perms.Staff.advance===undefined) S.perms.Staff.advance = S.perms.Staff.payments || 'view';
+    // Master Edit takes over the per-row "Edit" that used to live on
+    // General Ledger itself -- an existing install's Manager/Staff role
+    // could already edit ledger entries, so carry that same level over
+    // to the new page instead of silently losing edit access.
+    if(S.perms.Manager && S.perms.Manager.masteredit===undefined) S.perms.Manager.masteredit = S.perms.Manager.ledger!==undefined ? S.perms.Manager.ledger : 'edit';
+    if(S.perms.Staff && S.perms.Staff.masteredit===undefined) S.perms.Staff.masteredit = S.perms.Staff.ledger!==undefined ? S.perms.Staff.ledger : 'edit';
+    ['Manager','Staff','Super Admin'].forEach(role=>{
+      const p = S.perms[role]; if(!p) return;
+      const legacy = p.vouchers;
+      if(p.receipts===undefined) p.receipts = legacy!==undefined ? legacy : 'edit';
+      if(p.payments===undefined) p.payments = legacy!==undefined ? legacy : 'edit';
+    });
+  }
+}
 async function boot(){
   setLoginBusy(true, 'Connecting…');
 
@@ -9607,163 +9945,7 @@ async function boot(){
     // Load the shared business data (bookings, ledger, etc.) up front so
     // it's ready the instant someone signs in.
     S = await loadSharedState();
-    // Fill in any fields that didn't exist yet in an older saved copy of
-    // the shared data, so upgrades never lose existing bookings/ledger/etc.
-    if(!S.bookNames) S.bookNames = ['Alex & Bijo','Benson','Kenza','Stanly'];
-    if(S.bookEntries) S.bookEntries.forEach(e => { if(!e.id) e.id = uid('be'); });
-    if(!S.categories) S.categories = seed().categories;
-    if(!S.txnTypes) S.txnTypes = seed().txnTypes;
-    if(!S.masterCodes) S.masterCodes = seed().masterCodes;
-    if(S.masterCodes) S.masterCodes.forEach(g => { if(!g.id) g.id = uid('mc'); if(!g.subs) g.subs = []; g.subs.forEach(s => { if(!s.id) s.id = uid('mcs'); }); });
-    if(S.masterCodes) MC_FIXED.forEach(code => { if(!S.masterCodes.find(g=>g.code===code)) S.masterCodes.push({id:uid('mc'), code, name:'', subs:[]}); });
-    // Backfill Main/Sub Codes the Accounting pages need (chart of accounts
-    // for Ledger/Invoices/Receipts/Payments/Partner Books/Salaries). Safe
-    // to run every boot — it only adds codes that are missing.
-    if(S.masterCodes && ensureAccountingCodes()) save();
-    if(S.masterCodes && ensureUserChartOfAccounts()) save();
-    if(!S.employees) S.employees = [...new Set(S.salaries.map(s=>s.employee).filter(Boolean))];
-    if(S.meta) S.meta.company = 'Flame Contracting Trading & Service WLL';
-    if(S.meta && !S.meta.crNo) S.meta.crNo = '82251';
-    if(S.meta && !S.meta.clNo) S.meta.clNo = '124686';
-    if(S.meta && !S.meta.establishmentNo) S.meta.establishmentNo = '16-1161-00';
-    if(!S.customers) S.customers = {};
-    if(S.raviSettlements) S.raviSettlements.forEach(r=>{ if(!r.id) r.id = uid('rvs'); });
-    if(S.bookNames && !S.bookNames.includes('Driver — Ravi')) S.bookNames.push('Driver — Ravi');
-    if(!S.messages) S.messages = [];
-    if(!S.contacts) S.contacts = [];
-    // Third vehicle (plate 685541) has its own Sub Codes reserved on the
-    // Master Code page (4102/5102/5202/5302/5402) but wasn't in the
-    // Equipment list yet on older saved data — add a placeholder record so
-    // it shows up in Fuel Tracking / Equipment Listings / bookings and can
-    // be matched against the Ledger the moment entries exist for it.
-    if(S.equipment && !S.equipment.find(e=>e.plate==='685541')){
-      S.equipment.push({id:uid('eq'), name:'Vehicle 685541', plate:'685541', category:'',
-        desc:'Placeholder vehicle record for plate 685541 — reserved on the Master Code chart of accounts but not yet matched to any General Ledger or Detailed Trial Balance transaction. Update this record with the vehicle\'s real name, category and day rate once known.',
-        specs:'', terms:'', dayRate:0, status:'Available', images:[], created:todayISO()});
-    }
-    // Second entry for plate 874281 — mirrors the 685541 fallback above so
-    // existing saved data also picks up the extra 'Vehicle 874281'
-    // placeholder record (added alongside the existing Montero Sports
-    // record) without waiting for a fresh install. Checked by id, not
-    // plate, since plate 874281 is already in use by eq_montero.
-    if(S.equipment && !S.equipment.find(e=>e.id==='eq_874281_2')){
-      S.equipment.push({id:'eq_874281_2', name:'Vehicle 874281', plate:'874281', category:'',
-        desc:'Placeholder vehicle record for plate 874281, added alongside the existing Montero Sports record. Update this record with the vehicle\'s real name, category and day rate once known.',
-        specs:'', terms:'', dayRate:0, status:'Available', images:[], created:todayISO()});
-    }
-    if(!S.fuelLogs) S.fuelLogs = [];
-    // One spelling per regular driver (e.g. "AyoobKhan" -> "Ayoob Khan").
-    if(mergeFuelDriverNames()) save();
-    // Backfill the correct per-vehicle Main/Sub Code onto any Rental Income
-    // receipt that's missing one (see ensureReceiptLedgerCodes() above) —
-    // run after the equipment placeholders above so 685541/874281's own
-    // records exist to match against. Safe every boot; only fills gaps.
-    if(S.masterCodes && ensureReceiptLedgerCodes()) save();
-    if(!S.timesheets) S.timesheets = [];
-    if(!S.advances) S.advances = [];
-    if(!S.coverLetters) S.coverLetters = [];
-    if(S.meta && syncSeqCounters()) save();
-    // The old default invoice note is no longer used (Stan, 01/12/2026);
-    // remove it once from invoices whose note is exactly that sentence.
-    if(S.meta && !S.meta.invNoteCleanV1){
-      (S.invoices||[]).forEach(v=>{ if(String(v.notes||'').trim()==='Payment by cash or bank transfer to Doha Bank current account.') v.notes=''; });
-      S.meta.invNoteCleanV1 = true;
-      save();
-    }
-    // Stan's Road Work Support Vehicle cover letter (29/11/2026), added once.
-    if(S.meta && !S.meta.covSamplesV2){
-      if(!S.coverLetters.find(c=>c.id==='cvsmp_rsv')) S.coverLetters.push({id:'cvsmp_rsv', created:'2026-11-29T20:15:04Z', body:"Dear Sir/Madam,\n\nThank you for your inquiry regarding the supply of a Road Work Support Vehicle with Driver and Fuel.\n\nPlease find our quotation attached. It includes our rates, the terms and conditions, and the details of the vehicle we propose to supply.\nWe are confident that our vehicle and services will meet your project requirements. We are ready to mobilize as soon as we receive confirmation.\nPlease issue the Local Purchase Order (LPO) at your earliest convenience so we can start the work without delay.\n\nIf you have any questions or need anything else, please contact us. We look forward to working with you.\n\nThank you for considering us."});
-      S.meta.covSamplesV2 = true;
-      save();
-    }
-    // 1.68.0 also added a general "Quotation submission" letter Stan did not
-    // ask for; it is removed once unless it was edited.
-    if(S.meta && !S.meta.covCleanV3){
-      S.coverLetters = S.coverLetters.filter(c=>!(c.id==='cvsmp_qtn' && c.body===CV_DEFAULT_BODY));
-      S.meta.covCleanV3 = true;
-      save();
-    }
-    // Headings came in 1.70.0: give Stan's first letter its heading once.
-    if(S.meta && !S.meta.covHeadV4){
-      const r = S.coverLetters.find(c=>c.id==='cvsmp_rsv');
-      if(r && !String(r.heading||'').trim()) r.heading = 'Road Work Support Vehicle with Driver and Fuel';
-      S.meta.covHeadV4 = true;
-      save();
-    }
-    if(!S.quotations) S.quotations = [];
-    if(S.meta && S.meta.seq && S.meta.seq.qtn===undefined) S.meta.seq.qtn = 1;
-    // Starter sample quotations (Quotations -> Sample), added once. Fixed
-    // ids so two devices adding them at the same time merge into one set,
-    // and the meta flag stops a deleted sample from coming back. Rates are
-    // left at 0 to be filled in; "Use" asks for a rate before saving.
-    if(S.meta && !S.meta.qtnSamplesV1){
-      [['qsmp_rsv','Road Support Vehicle with driver (arrow board & beacon lights)'],
-       ['qsmp_tanker','Water Tanker with driver'],
-       ['qsmp_boom','Boom Truck with operator'],
-       ['qsmp_tma','TMA Vehicle (Truck Mounted Attenuator) with driver']].forEach((x,i)=>{
-        if(S.quotations.find(q=>q.id===x[0])) return;
-        S.quotations.push({id:x[0], no:'SAMPLE-'+String(i+1).padStart(3,'0'), sample:true, date:todayISO(), validUntil:addDaysISO(todayISO(),5),
-          company:'', attn:'', items:[{desc:x[1], qty:1, days:1, period:['Day'], rate:0}], period:['Day'], notes:'', attachSeal:false, attachSign:false});
-      });
-      if(S.meta.seq) S.meta.seq.qsmp = Math.max(S.meta.seq.qsmp||0, 4);
-      S.meta.qtnSamplesV1 = true;
-      save();
-    }
-    // Backfill: invoices don't carry their own due date any more -- the due
-    // date is always the invoice date (see invoiceForm's onSave, which sets
-    // v.due=v.date on every create/edit). Invoices saved before that change
-    // (e.g. INV-2026-011, whose due date was still a month past its 30 Aug
-    // 2026 invoice date) can be out of step; straighten those out here so
-    // every invoice follows the same rule without needing to be re-opened
-    // and re-saved by hand. Safe to run every boot -- a no-op once fixed.
-    if(S.invoices){
-      let dueFixed = false;
-      S.invoices.forEach(v=>{ if(v.due !== v.date){ v.due = v.date; dueFixed = true; } });
-      if(dueFixed) save();
-    }
-    if(S.perms){
-      if(S.perms.Manager && S.perms.Manager.quotations===undefined) S.perms.Manager.quotations = 'edit';
-      if(S.perms.Staff && S.perms.Staff.quotations===undefined) S.perms.Staff.quotations = 'edit';
-      // New "Print / Pending Approval" page -- carry over the same level
-      // an existing install already has on Receipts, so nobody who could
-      // see receipt vouchers before suddenly loses the ability to see
-      // which ones are waiting on approval.
-      if(S.perms.Manager && S.perms.Manager.pendingapproval===undefined) S.perms.Manager.pendingapproval = S.perms.Manager.receipts!==undefined ? S.perms.Manager.receipts : 'edit';
-      if(S.perms.Staff && S.perms.Staff.pendingapproval===undefined) S.perms.Staff.pendingapproval = S.perms.Staff.receipts!==undefined ? S.perms.Staff.receipts : 'view';
-      // The standalone "Business / Customers" page/permission was removed --
-      // any leftover S.perms[role].customers from an older install is just
-      // an unused key now (nothing reads it), left in place rather than
-      // deleted so this stays a pure no-op migration step.
-      ensureAdminRole();
-      if(S.perms.Manager && S.perms.Manager.contacts===undefined) S.perms.Manager.contacts = 'edit';
-      if(S.perms.Staff && S.perms.Staff.contacts===undefined) S.perms.Staff.contacts = 'edit';
-      if(S.perms.Manager && S.perms.Manager.fuel===undefined) S.perms.Manager.fuel = 'edit';
-      if(S.perms.Staff && S.perms.Staff.fuel===undefined) S.perms.Staff.fuel = 'edit';
-      // New Business / Time Sheet page -- same access as Petrol Tracking.
-      if(S.perms.Manager && S.perms.Manager.timesheet===undefined) S.perms.Manager.timesheet = S.perms.Manager.fuel || 'edit';
-      if(S.perms.Staff && S.perms.Staff.timesheet===undefined) S.perms.Staff.timesheet = S.perms.Staff.fuel || 'edit';
-      // Business / Letter Head -- same access as Quotations.
-      if(S.perms.Manager && S.perms.Manager.letterhead===undefined) S.perms.Manager.letterhead = S.perms.Manager.quotations || 'edit';
-      if(S.perms.Staff && S.perms.Staff.letterhead===undefined) S.perms.Staff.letterhead = S.perms.Staff.quotations || 'edit';
-      // General / Cover Letter -- same access as Quotations.
-      if(S.perms.Manager && S.perms.Manager.coverletter===undefined) S.perms.Manager.coverletter = S.perms.Manager.quotations || 'edit';
-      if(S.perms.Staff && S.perms.Staff.coverletter===undefined) S.perms.Staff.coverletter = S.perms.Staff.quotations || 'edit';
-      // Business / Advance Payment -- same access as Payments.
-      if(S.perms.Manager && S.perms.Manager.advance===undefined) S.perms.Manager.advance = S.perms.Manager.payments || 'edit';
-      if(S.perms.Staff && S.perms.Staff.advance===undefined) S.perms.Staff.advance = S.perms.Staff.payments || 'view';
-      // Master Edit takes over the per-row "Edit" that used to live on
-      // General Ledger itself -- an existing install's Manager/Staff role
-      // could already edit ledger entries, so carry that same level over
-      // to the new page instead of silently losing edit access.
-      if(S.perms.Manager && S.perms.Manager.masteredit===undefined) S.perms.Manager.masteredit = S.perms.Manager.ledger!==undefined ? S.perms.Manager.ledger : 'edit';
-      if(S.perms.Staff && S.perms.Staff.masteredit===undefined) S.perms.Staff.masteredit = S.perms.Staff.ledger!==undefined ? S.perms.Staff.ledger : 'edit';
-      ['Manager','Staff','Super Admin'].forEach(role=>{
-        const p = S.perms[role]; if(!p) return;
-        const legacy = p.vouchers;
-        if(p.receipts===undefined) p.receipts = legacy!==undefined ? legacy : 'edit';
-        if(p.payments===undefined) p.payments = legacy!==undefined ? legacy : 'edit';
-      });
-    }
+    if(S) upgradeState();
 
     // Resume an existing Supabase session if the browser already has one
     const { data: { session }, error: sessErr } = await sb.auth.getSession();
@@ -9773,7 +9955,12 @@ async function boot(){
       if(prof && prof.active){
         MY_PROFILE = prof;
         await loadTeam();
-        await enterApp();
+        const dataErr = await loadLiveAfterSignIn();
+        if(dataErr){
+          MY_PROFILE = null; TEAM = []; await sb.auth.signOut();
+          const box = $('#li-err');
+          box.style.color = 'var(--bad)'; box.textContent = dataErr; box.style.display = 'block';
+        } else await enterApp();
       } else if(prof && !prof.active){
         await sb.auth.signOut();
         const box = $('#li-err');
@@ -9784,7 +9971,7 @@ async function boot(){
     }
   }catch(e){
     console.error('Flame ERP startup error:', e);
-    if(!S) S = Store.cacheRead() || seed();
+    if(!S){ const c = Store.cacheRead(); if(c && c._rev) S = c; }
     try{ await sb.auth.signOut(); }catch(e2){} // don't get stuck holding a session we can't use
     const box = $('#li-err');
     box.style.color = 'var(--bad)';

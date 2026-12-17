@@ -173,7 +173,7 @@
     // of letting the live data replace them, then send them.
     if (v && hasUnsaved()) {
       const cached = Store.cacheRead();
-      if (cached && !same(cached, v)) {
+      if (cached && cached._rev && base && !same(cached, v)) {
         out = merge3(base || {}, cached, v);
         out._rev = v._rev; out._savedBy = v._savedBy; out._savedAt = v._savedAt;
         restored = !same(out, v);
@@ -204,6 +204,21 @@
       // its reply was lost: that is now the version we last synced.
       if (theirs && unconfirmedRev && theirs._rev === unconfirmedRev) setBase(theirs);
       unconfirmedRev = null;
+      if (!base) {
+        // This PC has never loaded the shared data, so what it holds is not
+        // the company's data (on a new PC it was the built-in sample, and
+        // combining it with the real data changed everyone's figures).
+        // Send nothing: take the shared data instead.
+        if (!theirs) {
+          const first = typeof MY_PROFILE !== 'undefined' && MY_PROFILE && typeof liveLoaded !== 'undefined' && liveLoaded;
+          if (!first) throw new Error('The shared data could not be read, so nothing was sent.');
+        } else {
+          setBase(theirs);
+          if (data === S) { S = theirs; Store.cacheWrite(S); if (MY_PROFILE) render(); }
+          refreshBar();
+          return;
+        }
+      }
       out = ours;
       if (theirs && !same(theirs, base)) {
         // Someone else saved since we last synced: combine instead of overwrite.
@@ -216,6 +231,10 @@
       out._appVersion = theirs && theirs._appVersion && cmpVer(theirs._appVersion, APP_VER) > 0 ? theirs._appVersion : APP_VER;
       lastSavedRev = out._rev;
       if (!theirs) {
+        // Only the very first save of a new company creates the record. A PC
+        // that has synced before and now reads nothing (not signed in yet)
+        // must not write blindly over whatever is there.
+        if (base) throw new Error('The shared data could not be read, so nothing was sent.');
         const { error: upErr } = await sb.from('app_meta').upsert({ key: 'app_state', value: out });
         if (upErr) throw upErr;
         break;
