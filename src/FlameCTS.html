@@ -795,7 +795,7 @@ a{color:var(--fl2)}
 .gl-kpis .kpi .sub:not(:empty)::before{content:"· "}
 .gl-kpis .kpi .val{grid-row:2;grid-column:1/-1;text-align:right;font-size:14.5px;margin-top:1px;letter-spacing:-.2px;line-height:1.2}
 .page-head:has(.gl-kpis){align-items:center;margin-top:8px;margin-bottom:6px}
-@media (max-width:640px){ .gl-kpis{justify-content:stretch} .gl-kpis .kpi{flex:1 1 30%;min-width:0;grid-template-columns:auto} .gl-kpis .kpi .sub{display:none} .gl-kpis .kpi .lbl{overflow:hidden;text-overflow:ellipsis} .pss-kpis .kpi{flex-basis:45%} }
+@media (max-width:640px){ .gl-kpis{justify-content:stretch} .gl-kpis .kpi{flex:1 1 30%;min-width:0;grid-template-columns:auto} .gl-kpis .kpi .sub{grid-row:3;grid-column:1/-1;text-align:right;font-size:9px;line-height:1.2;overflow:hidden;text-overflow:ellipsis} .gl-kpis .kpi .sub:not(:empty)::before{content:none} .gl-kpis .kpi .lbl{overflow:hidden;text-overflow:ellipsis} .pss-kpis .kpi{flex-basis:45%} }
 .kpi{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 12px;box-shadow:var(--sh);overflow:hidden}
 .kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--ember)}
 .kpi .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
