@@ -4,6 +4,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { handleFeed } = require('./feeds');
 const { registerShareIpc } = require('./desktop-share');
+const { registerOutlookIpc } = require('./outlook');
 
 // Serve the page from app://flame/ rather than file:// so it has a real,
 // stable origin: the Supabase login session and offline cache (both kept in
@@ -65,6 +66,8 @@ function start() {
   });
 
   registerShareIpc(ipcMain, { app, shell, isTrusted: (wc) => win && wc === win.webContents });
+  // Daily to-do: read the sales mailbox and calendar from Outlook classic on this PC.
+  registerOutlookIpc(ipcMain, { app, isTrusted: (wc) => win && wc === win.webContents });
   // The page asks for an update check when it sees the team using a newer
   // version, and shows a Restart bar once one is downloaded.
   const trusted = (e) => win && e.sender === win.webContents;

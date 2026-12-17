@@ -722,22 +722,13 @@ a{color:var(--fl2)}
 .dt-empty{padding:16px 14px;margin:12px 0 4px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.5;color:var(--ink2)}
 .dt-empty b{display:block;font-size:14px;color:var(--ink);margin-bottom:2px}
 .dt-empty .db-link{font-size:13px}
+.dt-ol{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dt-ol input{flex:1;min-width:200px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:14px}
+.dt-olst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding:7px 12px;border-radius:10px;background:var(--paper);font-size:12.5px;color:var(--ink2)}
+.dt-ol-b{margin-left:auto;white-space:nowrap}
+.dt-olfoot{margin:14px 0 2px;color:var(--muted)}
+.dt-olst .db-link[disabled]{opacity:.5;cursor:default}
 .dt-stale{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fff4e0;color:#8a5a00;font-size:12.5px;font-weight:600}
-.dt-brief{margin:12px 0 4px;padding:14px 16px;border-radius:12px;background:linear-gradient(120deg,#fff6ee,#fdeadd)}
-.dt-kind{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a3a10;font-weight:700}
-.dt-brief h4{font-family:'Sora';font-size:17px;line-height:1.35;letter-spacing:-.2px;margin:6px 0 4px;color:var(--ink)}
-.dt-brief ul{margin:6px 0 0;padding-left:18px}
-.dt-brief li{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:3px 0}
-.dt-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
-.dt-stat{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 12px;font:inherit;text-align:left;cursor:pointer;min-width:0}
-.dt-stat b{font-family:'Sora';font-size:22px;line-height:1.1;color:var(--ink)}
-.dt-stat span{font-size:12px;color:var(--muted)}
-.dt-stat.hot b{color:#d9331f}
-.dt-stat:hover{border-color:#f0b48e;background:#fffaf5}
-.dt-next{display:flex;align-items:baseline;gap:10px;margin:10px 0 2px;padding:9px 12px;border-radius:10px;border:1px dashed #f0b48e;font-size:13px}
-.dt-next-l{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#c04a12;font-weight:700}
-.dt-next b{color:var(--ink)}
-.dt-next span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
 .dt-add{display:flex;gap:8px;margin:12px 0 2px}
 .dt-add #dt-add-t,.dt-add .dmy-t{flex:1;min-width:0;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:14px}
 .dt-add .dmy-t{width:100%;padding-right:34px}
@@ -778,7 +769,7 @@ a{color:var(--fl2)}
 .dt-et span{font-size:11.5px;font-weight:500;color:var(--muted)}
 .dt-ev.past{opacity:.55}
 .dt-ev.live{background:#fff6ee;border-radius:10px}
-@media (max-width:760px){ .dt-stats{grid-template-columns:repeat(2,minmax(0,1fr))} .dt-add{flex-wrap:wrap} .dt-add #dt-add-t{flex-basis:100%} .dt-add .dmy{flex:1;width:auto} .db-card-h .db-tabs{order:5;margin-left:0;flex-wrap:wrap} }
+@media (max-width:760px){ .dt-add{flex-wrap:wrap} .dt-add #dt-add-t{flex-basis:100%} .dt-add .dmy{flex:1;width:auto} .db-card-h .db-tabs{order:5;margin-left:0;flex-wrap:wrap} }
 .dash-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media (max-width:920px){ .dash-row3{grid-template-columns:1fr} }
 .sticky-bar{position:sticky;top:0;z-index:10}
@@ -2502,6 +2493,7 @@ async function enterApp(){
   PAGE = can('dashboard','view') ? 'dashboard' : 'enquiries';
   subscribeRealtime();
   render();
+  olStart();   // the PC set to read Outlook classic starts its 3-hourly reads
 }
 function subscribeRealtime(){
   if(realtimeChan) return;
@@ -2949,12 +2941,10 @@ function rDashboard(m){
       '<div class="dx-kpi-v num" data-count="'+val+'">'+esc(money(val))+'</div>'+foot+'</div>';
   const attn = (n, lbl, tone, goId, ic) =>
     '<button class="dx-attn '+(n?tone:'')+'"'+(can(goId,'view')?' data-go="'+goId+'"':' disabled')+'><span class="dx-attn-ic">'+ICONS[ic]+'</span><b class="num">'+n+'</b><span>'+lbl+'</span></button>';
-  const tiles = [['quotations','Quotation','New price offer','qtn'],['invoices','Invoice','Bill a customer','inv'],['receipts','Receipt','Money received','rcpt'],['payments','Payment','Money paid out','pay'],['fuel','Petrol','Fuel & km log','fuel'],['timesheet','Time Sheet','Print a sheet','tsheet']]
-    .filter(q=>can(q[0],'view')).map(q=>'<button class="dx-tile" data-go="'+q[0]+'"><span class="dx-tile-ic">'+ICONS[q[3]]+'</span><b>'+q[1]+'</b><span>'+q[2]+'</span></button>').join('');
 
   // Revenue vs expenses, grouped bars (one y-axis, values on hover).
   const chart = (()=>{
-    const W = 640, H = 230, L = 48, R = 8, T = 14, B = 26, iw = W-L-R, ih = H-T-B;
+    const W = 420, H = 200, L = 44, R = 6, T = 12, B = 24, iw = W-L-R, ih = H-T-B;   // half-size card next to the Daily to-do
     const raw = Math.max(1, ...revM, ...expM), step = Math.pow(10, Math.floor(Math.log10(raw/4)));
     const nice = [1,2,2.5,5,10].map(k=>k*step).find(k=>k*4>=raw) || step*10, top = nice*4;
     const y = v => T + ih - (v/top)*ih, gw = iw/6, bw = Math.min(26, (gw-18)/2);
@@ -3004,26 +2994,24 @@ function rDashboard(m){
     kpiCard('out'+(outstanding>0?' due':''), 'inv', 'Outstanding', outstanding,
       '<div class="dx-kpi-f col"><div class="dx-prog"><i style="width:'+collectedPct+'%"></i></div><span class="dx-delta"><i>As on</i> '+asOn+' · '+collectedPct+'% collected</span></div>', 'arcostcentre')+
   '</div>'+
-  '<div class="dx-row">'+
-    '<div class="card dx-card dx-perf"><div class="dx-card-h"><div><h3>Revenue vs expenses</h3><div class="tiny">Last six months · hover a month for details</div></div>'+
-      '<div class="dx-legend"><span><i style="background:#e8611f"></i>Revenue <b class="num">'+esc(money(tot6r))+'</b></span><span><i style="background:#2f6f9f"></i>Expenses <b class="num">'+esc(money(tot6e))+'</b></span></div></div>'+
-      '<div class="dx-chart-w">'+chart+'<div class="dx-tip" id="dx-tip"></div></div></div>'+
-    '<div class="card dx-card dx-quick"><div class="dx-card-h"><div><h3>Quick access</h3><div class="tiny">Jump straight in</div></div></div><div class="dx-tiles">'+tiles+'</div></div>'+
-  '</div>'+
-  // Daily to-do (brief, to-do, email, calendar for sales@flamects.com).
-  // The Android app leaves out Tenders & business requirements (PC only).
-  (ANDROID_APP ? (newsCard ? '<div class="db-row2">'+newsCard+'</div>' : '') :
+  // Daily to-do (to-do, email, calendar for sales@flamects.com) on the
+  // left; Revenue vs expenses (half size) and Tenders & business
+  // requirements on the right. The Android app leaves out the tenders list.
   '<div class="db-row2'+(newsCard?'':' solo')+'">'+
     newsCard+
     '<div class="db-side">'+
+    '<div class="card dx-card dx-perf"><div class="dx-card-h"><div><h3>Revenue vs expenses</h3><div class="tiny">Last six months · hover a month for details</div></div>'+
+      '<div class="dx-legend"><span><i style="background:#e8611f"></i>Revenue <b class="num">'+esc(money(tot6r))+'</b></span><span><i style="background:#2f6f9f"></i>Expenses <b class="num">'+esc(money(tot6e))+'</b></span></div></div>'+
+      '<div class="dx-chart-w">'+chart+'<div class="dx-tip" id="dx-tip"></div></div></div>'+
+    (ANDROID_APP ? '' :
     '<div class="card db-card db-opp"><div class="db-card-h"><span class="db-ic">'+ICONS.qtn+'</span><h3>Tenders & business requirements</h3><span class="tiny">Qatar</span></div>'+
       OPP_GROUPS.map(g=>'<div class="db-portal-h">'+esc(g[0])+'</div>'+g[1].map(p=>'<a class="db-portal" href="'+p.url+'" target="_blank" rel="noopener noreferrer">'+
         '<span class="db-portal-ic'+(g[2]?' alt':'')+'">'+esc(p.name.slice(0,1))+'</span>'+
         '<span class="db-portal-m"><b>'+esc(p.name)+'</b><span class="tiny" title="'+esc(p.desc)+'">'+esc(p.desc)+'</span><span class="db-portal-tags">'+p.tags.map(t=>'<i>'+esc(t)+'</i>').join('')+'</span></span>'+
         '<span class="db-portal-go">Open ↗</span></a>').join('')).join('')+
+    '</div>')+
     '</div>'+
-    '</div>'+
-  '</div>')+
+  '</div>'+
   '</div>';
 
   // Chart hover: one tooltip per month.
@@ -3084,9 +3072,8 @@ async function feedGet(key){
   try{
     let url;
     if(location.protocol==='app:') url = '/__feed/'+key;
-    else if(key==='wiki') url = 'https://en.wikipedia.org/api/rest_v1/feed/featured/'+new Date().toISOString().slice(0,10).replace(/-/g,'/');
-    else if(key==='weather') url = FEED_URLS[key];
-    else url = 'https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(FEED_URLS[key]);
+    else url = FEED_URLS[key];
+    if(!url) throw new Error('unknown feed');
     const r = await fetch(url, {signal:ctl.signal, cache:'no-store'});
     if(!r.ok) throw new Error('HTTP '+r.status);
     return await r.text();
@@ -3142,9 +3129,9 @@ async function showDoha(force){
     mail:{unread, scanned, hidden, groups:[{key:'reply'|'customer'|'money'|'fyi',
           items:[{id, from, subject, at, summary, action, link}]}]},
     calendar:[{id, start, end, allDay, title, where, online, who:[...], note, link}]} */
-const DT_TABS = [['brief','Brief'],['todo','To-do'],['mail','Email'],['cal','Calendar']];
+const DT_TABS = [['todo','To-do'],['mail','Email'],['cal','Calendar']];
 const DT_MAIL = {reply:'Needs reply', customer:'Customers & enquiries', money:'Invoices & payments', fyi:'For your information'};
-const DT_STALE_H = 7;   // a brief older than this means the 3-hourly update has stopped
+const DT_STALE_H = 7;   // older than this means the 3-hourly Outlook read has stopped
 function dtOn(){ return can('dailytodo','view'); }
 function dtValid(b){ return !!(b && typeof b==='object' && b.v===1 && typeof b.mailbox==='string' && typeof b.at==='string'); }
 async function loadBrief(force){
@@ -3152,7 +3139,9 @@ async function loadBrief(force){
   if(!force && c && Date.now()-c.got < 10*60000) return c;
   const { data, error } = await sb.from('app_meta').select('value').eq('key','daily_brief').maybeSingle();
   if(error) throw error;
-  const v = {got:Date.now(), b: dtValid(data && data.value) ? data.value : null};
+  const nb = dtValid(data && data.value) ? data.value : null;
+  if(c && c.local && c.b && (!nb || Date.parse(c.b.at) > Date.parse(nb.at))) return c;   // only this PC has the newest read
+  const v = {got:Date.now(), b: nb};
   dbStore('brief', v); return v;
 }
 const dtLink = u => /^https:\/\//i.test(u||'') ? u : '';
@@ -3199,38 +3188,21 @@ function dtMailGroups(b){
 function dtEvents(b){
   return dtArr(b && b.calendar).filter(e=>e && e.title && dtDay(e.start)).sort((a,c)=>String(a.start).localeCompare(String(c.start))).slice(0,40);
 }
+let olAsk = false;   // "Use this PC instead" pressed on a PC that isn't the reader
+function dtConnectBox(title){
+  return '<div class="dt-empty"><b>'+esc(title)+'</b>'+
+    'If this PC has Outlook classic with the sales mailbox, connect it here. This PC then reads the mail and calendar every 3 hours while FlameCTS is open, and everyone sees the result.'+
+    '<div class="dt-ol"><input id="dt-ol-mb" value="sales@flamects.com" autocomplete="off" spellcheck="false" aria-label="Mailbox in Outlook"><button class="btn fire" id="dt-ol-on" type="button">Read Outlook on this PC</button></div></div>';
+}
 function dtNotConnected(){
-  return '<div class="dt-empty"><b>Outlook is not connected yet</b>The morning brief, email triage and calendar for sales@flamects.com appear here once Outlook is connected.'+
-    ' Your FlameCTS to-dos are already under <button class="db-link" data-dtgo="todo">To-do</button>.</div>';
+  const c = olCfg();
+  if(c && c.on) return '';   // this PC reads Outlook; olStatusHTML() says how it is going
+  if(olCan() && olWin) return dtConnectBox('Outlook is not connected yet');
+  return '<div class="dt-empty"><b>Outlook is not connected yet</b>Open the FlameCTS desktop app on the PC that has Outlook classic with sales@flamects.com, and connect it from this card there.</div>';
 }
 function dtStale(b){
   const h = (Date.now()-Date.parse(b.at))/3600000;
-  return h > DT_STALE_H ? '<div class="dt-stale">The last update was '+esc(agoText(Date.parse(b.at)))+'. The 3-hourly update may have stopped.</div>' : '';
-}
-function dtBriefHTML(b){
-  const biz = dtBizTodos(), done = S.todoDone || {};
-  const openT = dtBriefTodos(b).filter(t=>!done[t.id]).length + dtMine().filter(x=>!x.done).length;
-  const today = dtToday(), now = Date.now();
-  const evToday = dtEvents(b).filter(e=>dtDay(e.start)===today);
-  const reply = dtMailGroups(b).filter(g=>g.key==='reply').reduce((a,g)=>a+g.items.length,0);
-  const next = dtEvents(b).find(e=>!e.allDay && Date.parse(e.end||e.start) > now);
-  const stat = (n, lbl, tab, tone) => '<button class="dt-stat'+(n&&tone?' '+tone:'')+'" data-dtgo="'+tab+'"><b class="num">'+n+'</b><span>'+lbl+'</span></button>';
-  let h = '';
-  if(!b) h += dtNotConnected();
-  else {
-    const hr = Number(new Date(b.at).toLocaleString('en-GB',{hour:'2-digit', hour12:false, timeZone:'Asia/Qatar'}));
-    const kind = hr<11 ? 'Morning brief' : (hr<17 ? 'Afternoon update' : 'Evening update');
-    h += dtStale(b)+'<div class="dt-brief"><div class="dt-kind">'+kind+' · '+esc(dtDayName(dtDay(b.at)))+' '+esc(dtTime(b.at))+'</div>'+
-      (b.brief && b.brief.title ? '<h4>'+esc(b.brief.title)+'</h4>' : '')+
-      (dtArr(b.brief && b.brief.points).length ? '<ul>'+dtArr(b.brief.points).slice(0,8).map(p=>'<li>'+esc(String(p))+'</li>').join('')+'</ul>' : '')+'</div>';
-  }
-  h += '<div class="dt-stats">'+
-    (b ? stat(evToday.length, 'meeting'+(evToday.length===1?'':'s')+' today', 'cal') + stat(reply, 'email'+(reply===1?'':'s')+' need a reply', 'mail', 'hot') : '')+
-    stat(openT, 'to-do'+(openT===1?'':'s')+' open', 'todo')+
-    stat(biz.length, 'FlameCTS item'+(biz.length===1?'':'s')+' due', 'todo', biz.some(x=>x.late)?'hot':'')+'</div>';
-  if(next) h += '<div class="dt-next"><span class="dt-next-l">'+(Date.parse(next.start)<=now?'Now':'Next')+'</span><b class="num">'+esc(dtDay(next.start)===today?dtTime(next.start):dtDayName(dtDay(next.start))+' '+dtTime(next.start))+'</b>'+
-    '<span>'+esc(next.title)+(next.where?' · '+esc(next.where):'')+'</span></div>';
-  return h;
+  return h > DT_STALE_H ? '<div class="dt-stale">The last Outlook read was '+esc(agoText(Date.parse(b.at)))+'. It updates while FlameCTS is open on the PC that reads Outlook.</div>' : '';
 }
 function dtTodoHTML(b){
   const done = S.todoDone || {}, bt = dtBriefTodos(b), biz = dtBizTodos(), mine = dtMine();
@@ -3268,7 +3240,7 @@ function dtMailHTML(b){
   let h = dtStale(b)+'<div class="dt-sum">'+
     (m.unread!=null?'<span><b class="num">'+esc(String(m.unread))+'</b> unread</span>':'')+
     '<span class="'+(reply?'hot':'')+'"><b class="num">'+reply+'</b> need a reply</span>'+
-    (m.hidden?'<span><b class="num">'+esc(String(m.hidden))+'</b> newsletters and notifications left out</span>':'')+'</div>';
+    (m.hidden?'<span><b class="num">'+esc(String(m.hidden))+'</b> '+(m.hidden==1?'newsletter or notification':'newsletters and notifications')+' left out</span>':'')+'</div>';
   const order = ['reply','customer','money','fyi'];
   groups.sort((a,c)=>order.indexOf(a.key)-order.indexOf(c.key));
   h += groups.map(g=>'<div class="db-rsec">'+esc(DT_MAIL[g.key])+' <span class="num">'+g.items.length+'</span></div>'+g.items.map(x=>{
@@ -3278,6 +3250,9 @@ function dtMailHTML(b){
       (x.action?'<div class="dt-act">→ '+esc(x.action)+'</div>':'')+'</div>'+
       (l?'<a class="db-link" href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">Open ↗</a>':'')+'</div>';
   }).join('')).join('') || '<div class="dt-empty"><b>Inbox is clear</b>Nothing in sales@flamects.com needs attention right now.</div>';
+  const c = olCfg();
+  if(olCan() && olWin && !(c && c.on)) h += olAsk ? dtConnectBox('Read Outlook on this PC instead of the other one?') :
+    '<div class="dt-olfoot tiny">This PC doesn\'t read Outlook. <button class="db-link" id="dt-ol-here" type="button">Read Outlook on this PC</button></div>';
   return h;
 }
 function dtCalHTML(b){
@@ -3299,11 +3274,167 @@ function dtCalHTML(b){
   }).join('')).join('') || '<div class="dt-empty"><b>No meetings</b>Nothing on the sales@flamects.com calendar for the next few days.</div>';
   return h;
 }
+/* ---- Daily to-do: Outlook classic on this PC ----
+   sales@flamects.com is read in Outlook classic, so the Windows desktop app
+   reads it there (outlook.js in the main process: Outlook's own automation,
+   no password, nothing sent, moved or marked as read). One PC is set as the
+   reader on this card (localStorage flame.outlook, this PC only). While
+   FlameCTS is open there it reads Outlook every 3 hours, sorts the mail and
+   builds the to-dos with the rules below, and saves the result as the
+   shared 'daily_brief' so every PC and the phone app show the same Email and
+   Calendar tabs. */
+const OL_KEY = 'flame.outlook', OL_EVERY = 3*3600000;
+let olBusy = false, olWin = null, olTimer = null;
+function olCan(){ return !ANDROID_APP && !!(window.flameDesktop && window.flameDesktop.outlookRead); }
+function olCfg(v){
+  if(v===undefined){ try{ return JSON.parse(localStorage.getItem(OL_KEY)||'null'); }catch(e){ return null; } }
+  try{ if(v) localStorage.setItem(OL_KEY, JSON.stringify(v)); else localStorage.removeItem(OL_KEY); }catch(e){}
+}
+async function olStart(){
+  if(!olCan()) return;
+  try{ olWin = !!(await window.flameDesktop.outlookAvailable()); }catch(e){ olWin = false; }
+  clearInterval(olTimer);
+  olTimer = setInterval(()=>olTick(false), 10*60000);
+  setTimeout(()=>olTick(false), 15000);
+  if(document.getElementById('db-news-b')) showDT(false);
+}
+async function olTick(manual){
+  const c = olCfg();
+  if(!c || !c.on || !olWin || !MY_PROFILE || !dtOn() || olBusy) return;
+  if(!manual){
+    let at = 0;
+    try{ const v = await loadBrief(true); at = v.b ? Date.parse(v.b.at) : 0; }catch(e){ const x = dbStore('brief'); at = x && x.b ? Date.parse(x.b.at) : 0; }
+    if(Date.now()-at < OL_EVERY-5*60000) return;              // read recently (here or on another PC)
+    if(c.err && Date.now()-(c.lastTry||0) < 20*60000) return;  // after a failure, wait a little
+  }
+  olBusy = true; c.lastTry = Date.now(); olCfg(c);
+  if(document.getElementById('db-news-b')) showDT(false);
+  try{
+    const r = await window.flameDesktop.outlookRead(c.mailbox);
+    if(!r || !r.ok) throw new Error((r && r.error) || 'No answer from Outlook.');
+    if(!r.data || r.data.ok===false) throw new Error((r.data && r.data.error) || 'Outlook could not be read.');
+    const b = dtFromOutlook(r.data, c.mailbox);
+    let shared = true;
+    try{ const { error } = await sb.from('app_meta').upsert({ key:'daily_brief', value:b }); if(error) throw error; }
+    catch(e){ shared = false; c.shareErr = String(e && e.message || e).slice(0,200); }
+    dbStore('brief', {got:Date.now(), b, local:!shared});
+    if(shared) delete c.shareErr;
+    Object.assign(c, {last:Date.now(), err:'', store:String(r.data.store||''), usedDefault:!!r.data.usedDefault,
+      warn:dtArr(r.data.errors).map(String).join('; ').slice(0,300)});
+    if(manual) toast('Outlook read: '+b.mail.scanned+' mails, '+b.calendar.length+' calendar items.');
+  }catch(e){
+    c.err = String(e && e.message || e).slice(0,300);
+    if(manual) toast('Outlook could not be read: '+c.err, true);
+  }finally{
+    olBusy = false; olCfg(c);
+    if(document.getElementById('db-news-b')) showDT(false);
+  }
+}
+function olStatusHTML(){
+  const c = olCfg();
+  if(!c || !c.on || !olCan()) return '';
+  const btns = '<span class="dt-ol-b"><button class="db-link" id="dt-ol-now" type="button"'+(olBusy?' disabled':'')+'>Read now</button> · <button class="db-link" id="dt-ol-off" type="button">Stop</button></span>';
+  let h = '<div class="dt-olst"><span>'+(olBusy ? 'Reading Outlook…' :
+    'This PC reads Outlook ('+esc(c.mailbox)+') every 3 hours'+(c.last?' · last read '+esc(dtWhen(new Date(c.last).toISOString())):''))+'</span>'+btns+'</div>';
+  if(olWin===false) h += '<div class="dt-stale">Outlook classic can only be read from the desktop app on Windows.</div>';
+  if(!olBusy && c.err) h += '<div class="dt-stale">Outlook could not be read: '+esc(c.err)+' Check that Outlook classic is installed and set up with '+esc(c.mailbox)+', then press Read now.</div>';
+  if(!olBusy && !c.err && c.usedDefault) h += '<div class="dt-stale">'+esc(c.mailbox)+' was not found in Outlook, so Outlook\'s main mailbox ('+esc(c.store||'default')+') was read instead.</div>';
+  if(!olBusy && !c.err && c.shareErr) h += '<div class="dt-stale">Saved on this PC only; the shared database refused it ('+esc(c.shareErr)+').</div>';
+  return h;
+}
+// Sorting rules for the mail Outlook hands over.
+const OL_AUTO = /(^|[._+-])(no-?reply|do-?not-?reply|donotreply|mailer-daemon|postmaster|notifications?|alerts?|newsletters?|news|marketing|bounces?|mailer|automated|system)([._+-]|@)/i;
+const OL_MONEY = /\b(invoices?|inv[-\s]?\d|payments?|paid|remittance|receipts?|statements?|credit advice|debit advice|transfers?|swift|lpo|purchase orders?|cheques?|outstanding|proforma|bank)\b/i;
+const OL_CUST = /\b(enquir\w*|inquir\w*|quotations?|quotes?|rfq|tenders?|rates?|prices?|pricing|requirements?|rental|hire|vehicles?|tankers?|equipment|tma|cranes?|trailers?|availability|offers?)\b|استفسار|عرض سعر|تسعير|مناقصة|تأجير|إيجار/i;
+const OL_ASK = /[?؟]|\b(please|kindly|could you|can you|would you|let us know|let me know|advise|urgent|asap|revert|request(ed)?|required|we need|need your)\b|نرجو|يرجى|الرجاء|عاجل/i;
+function olHash(x){ let h = 5381; const t = String(x||''); for(let i=0;i<t.length;i++) h = ((h<<5)+h+t.charCodeAt(i))|0; return (h>>>0).toString(36); }
+function olSubj(x){ return String(x||'').replace(/^(\s*(re|fw|fwd|aw|wg)\s*:\s*)+/i,'').trim().toLowerCase(); }
+function olClean(body){
+  let t = String(body||'');
+  const cut = t.search(/(^|\s)(From:\s|-{2,}\s*Original Message|On .{5,90} wrote:|Sent from my )/i);
+  if(cut>0) t = t.slice(0, cut);
+  t = t.replace(/https?:\/\/\S+/g,'').replace(/\b\d[\d -]{7,}\d\b/g,'••••').replace(/\s+/g,' ').trim();
+  t = t.replace(/^(dear|hi|hello|good (morning|afternoon|evening))\b[^,.!:]{0,40}[,.!:]\s*/i,'');
+  return t.length>150 ? t.slice(0,147).replace(/\s+\S*$/,'')+'…' : t;
+}
+function olKnown(){
+  const names = new Set(), mails = new Set();
+  const add = n => { n = String(n||'').trim().toLowerCase(); if(n.length>=4) names.add(n); };
+  (S.enquiries||[]).forEach(e=>{ add(e.company); if(e.email) mails.add(String(e.email).trim().toLowerCase()); });
+  (S.invoices||[]).forEach(i=>add(i.customer));
+  (S.quotations||[]).forEach(q=>add(q.customer||q.company));
+  (S.contacts||[]).forEach(c=>{ add(c.company||c.name); if(c.email) mails.add(String(c.email).trim().toLowerCase()); });
+  return {names:[...names], mails};
+}
+function dtFromOutlook(raw, mailbox){
+  const me = String(mailbox||'').toLowerCase(), now = Date.now(), known = olKnown();
+  const sent = dtArr(raw.sent).filter(x=>x && x.at);
+  const mails = dtArr(raw.mail).filter(m=>m && m.at && String(m.from||'').toLowerCase()!==me);
+  const answered = m => {
+    if(m.verb===102 || m.verb===103 || m.verb===104) return true;   // replied, replied to all or forwarded in Outlook
+    const t = Date.parse(m.at), subj = olSubj(m.subject), who = String(m.from||'').toLowerCase(), name = String(m.fromName||'').toLowerCase();
+    return sent.some(x=>Date.parse(x.at) > t && ((m.conv && x.conv===m.conv) ||
+      (subj && olSubj(x.subject)===subj && ((who && String(x.to||'').toLowerCase().includes(who)) || (name && String(x.to||'').toLowerCase().includes(name))))));
+  };
+  const groups = {reply:[], customer:[], money:[], fyi:[]};
+  let hidden = 0;
+  const todos = [];
+  mails.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).forEach(m=>{
+    const from = String(m.from||'').toLowerCase(), text = (m.subject||'')+' '+(m.body||''), age = (now-Date.parse(m.at))/3600000;
+    const isKnown = known.mails.has(from) || known.names.some(n=>(String(m.fromName||'')+' '+from).toLowerCase().includes(n));
+    const item = {id:'m-'+olHash(m.id), from:m.fromName||m.from||'', subject:m.subject||'(no subject)', at:m.at, summary:olClean(m.body)};
+    if((m.bulk || OL_AUTO.test(from)) && !isKnown){
+      if(OL_MONEY.test(m.subject||'')) groups.money.push(item); else hidden++;
+      return;
+    }
+    const flagged = m.flag===2, handled = answered(m);
+    if(!handled && (age < 72 || flagged || m.unread) && (OL_ASK.test(text) || (m.unread && age < 72) || m.importance===2)){
+      item.action = /\b(quot\w*|rfq|rates?|prices?|offers?)\b|عرض سعر|تسعير/i.test(text) ? 'Send a quotation' :
+        OL_MONEY.test(text) ? 'Check the payment and reply' :
+        /\b(meeting|call|visit|appointment)\b/i.test(text) ? 'Confirm the meeting' : 'Reply';
+      groups.reply.push(item);
+      const due = m.due && /^\d{4}/.test(m.due) ? m.due.slice(0,10) : '';
+      todos.push({id:'t-'+olHash(m.id), text:'Reply to '+(m.fromName||m.from||'')+': '+String(m.subject||'(no subject)').slice(0,90),
+        why:item.action+' · received '+dtWhen(m.at), due, prio:(m.importance===2 || flagged || age>24) ? 'high' : 'normal', from:'email', at:m.at});
+      return;
+    }
+    if(flagged && !handled){
+      todos.push({id:'t-'+olHash(m.id), text:'Follow up: '+String(m.subject||'(no subject)').slice(0,100), why:'Flagged in Outlook · from '+(m.fromName||m.from||''),
+        due:m.due && /^\d{4}/.test(m.due) ? m.due.slice(0,10) : '', prio:'normal', from:'email', at:m.at});
+    }
+    if(OL_MONEY.test(text)) groups.money.push(item);
+    else if(isKnown || OL_CUST.test(text)) groups.customer.push(item);
+    else groups.fyi.push(item);
+  });
+  const today = dtToday(), tomorrow = addDaysISO(today, 1);
+  const calendar = dtArr(raw.calendar).filter(e=>e && e.start && e.title && e.status!==5 && e.status!==7).map(e=>({
+    id:'e-'+olHash(e.id||e.title+e.start), start:e.allDay ? String(e.start).slice(0,10) : e.start, end:e.allDay ? '' : e.end, allDay:!!e.allDay,
+    title:e.title, where:e.where||'', online:!!e.online, who:String(e.who||'').split(';').map(x=>x.trim()).filter(Boolean).slice(0,12)
+  })).sort((a,b)=>String(a.start).localeCompare(String(b.start))).slice(0,60);
+  calendar.filter(e=>!e.allDay && Date.parse(e.end||e.start) > now && [today, tomorrow].includes(dtDay(e.start)) && (e.who.length || e.where)).slice(0,4).forEach(e=>{
+    todos.push({id:'t-'+e.id, text:'Prepare for '+e.title, why:dtDayName(dtDay(e.start))+' '+dtTime(e.start)+(e.where?' · '+e.where:''), due:dtDay(e.start), prio:'normal', from:'calendar', at:e.start});
+  });
+  todos.sort((a,b)=>(a.prio==='high'?0:1)-(b.prio==='high'?0:1) || String(a.at).localeCompare(String(b.at)));
+  return {v:1, mailbox:me, at:new Date().toISOString(), source:'outlook',
+    todos:todos.slice(0,12).map(t=>{ const x = Object.assign({}, t); delete x.at; return x; }),
+    mail:{unread:mails.filter(m=>m.unread).length, scanned:mails.length, hidden,
+      groups:Object.keys(groups).map(k=>({key:k, items:groups[k].slice(0,15)})).filter(g=>g.items.length)},
+    calendar};
+}
 function dtHTML(tab, b){
-  return tab==='todo' ? dtTodoHTML(b) : tab==='mail' ? dtMailHTML(b) : tab==='cal' ? dtCalHTML(b) : dtBriefHTML(b);
+  return olStatusHTML() + (tab==='mail' ? dtMailHTML(b) : tab==='cal' ? dtCalHTML(b) : dtTodoHTML(b));
 }
 function dtSave(){ save(); }
 function dtBind(box){
+  const on = $('#dt-ol-on', box);
+  if(on) on.onclick = ()=>{
+    const mb = ($('#dt-ol-mb', box).value||'').trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mb)){ toast('Type the mailbox address as it appears in Outlook.', true); return; }
+    olAsk = false; olCfg({on:true, mailbox:mb}); olTick(true);
+  };
+  const here = $('#dt-ol-here', box); if(here) here.onclick = ()=>{ olAsk = true; showDT(false); };
+  const now = $('#dt-ol-now', box); if(now) now.onclick = ()=>olTick(true);
+  const off = $('#dt-ol-off', box); if(off) off.onclick = ()=>{ olCfg(null); toast('This PC no longer reads Outlook.'); showDT(false); };
   $$('[data-dtgo]', box).forEach(x=>x.onclick=e=>{ e.preventDefault(); dtGoTab(x.dataset.dtgo); });
   $$('[data-go]', box).forEach(x=>x.onclick=()=>nav(x.dataset.go));
   const me = currentUser();
