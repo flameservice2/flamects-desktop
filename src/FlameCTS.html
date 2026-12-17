@@ -679,7 +679,7 @@ a{color:var(--fl2)}
 @media (max-width:980px){ .dx-row{grid-template-columns:1fr} .dx-tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:760px){ .dx-hero{flex-direction:column;padding:20px} .dx-hero h1{font-size:26px} .dx-hero-r{align-items:flex-start;text-align:left;min-width:0} .dx-weather{justify-content:flex-start} .dx-clock{font-size:36px} }
 @media (max-width:520px){ .dx-kpis{grid-template-columns:1fr} .dx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))} .dx-attns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} .dx-attn{border-radius:12px;padding:6px 8px 6px 6px;font-size:11.5px;text-align:left;line-height:1.2} .dx-attn-ic{flex:none} .dx-ax{font-size:18px} .dx-kpi{padding:14px 16px} }
-/* ---- Dashboard cards (Watch & Read, tenders) ---- */
+/* ---- Dashboard cards (Daily to-do, tenders) ---- */
 .db-ic{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#fdeadd;color:#c04a12}
 .db-ic svg{width:15px;height:15px}
 .db-card{display:flex;flex-direction:column;padding:14px 16px;min-width:0}
@@ -691,34 +691,8 @@ a{color:var(--fl2)}
 .db-tabs{display:flex;gap:2px;background:var(--paper);border-radius:9px;padding:3px;margin-left:6px}
 .db-tabs button{border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);padding:5px 12px;border-radius:7px;cursor:pointer}
 .db-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(33,26,20,.12)}
-.db-news a,.db-opp a.db-head{color:inherit;text-decoration:none}
-.db-feat{display:flex;gap:16px;padding:12px 0 14px;border-bottom:1px solid var(--line)}
-.db-feat img{flex:none;width:240px;height:140px;object-fit:cover;border-radius:10px;background:var(--paper)}
-.db-feat h4{font-family:'Sora';font-size:18px;line-height:1.3;letter-spacing:-.2px;margin:4px 0 6px}
-.db-feat p{font-size:13px;color:var(--ink2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
-.db-feat:hover h4,.db-head:hover .db-ht{color:#c04a12}
-.db-quote{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:linear-gradient(120deg,#fff6ee,#fdeadd)}
-.db-quote-m{font-family:'Sora';font-size:40px;line-height:.8;color:#ee6c2b}
-.db-quote-t{font-family:'Sora';font-size:15px;font-weight:600;line-height:1.4;color:var(--ink)}
-.db-quote-a{font-size:11.5px;color:#8a3a10;margin-top:4px}
-.db-vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin-top:12px}
-.db-vid{display:flex;flex-direction:column;gap:5px}
-.db-vid-th{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1a120d}
-.db-vid-th img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
-.db-vid:hover .db-vid-th img{transform:scale(1.04)}
-.db-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:15px;padding-left:3px;box-sizing:border-box}
-.db-vid:hover .db-play{background:#d9331f}
-.db-vid:hover .db-ht{color:#c04a12}
+.db-news a{color:inherit;text-decoration:none}
 .db-rsec{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
-.db-more{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#c04a12}
-.db-rrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:4px}
-.db-pod-img img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;margin-top:12px;background:var(--paper)}
-.db-otd-r{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #f0ede6;font-size:13px;line-height:1.4}
-.db-otd-r:last-child{border-bottom:0}
-.db-otd-r b{flex:none;min-width:40px;font-family:'Sora';font-size:12.5px;color:#c04a12}
-.db-ht{font-size:13.5px;font-weight:600;line-height:1.38;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px}
-.db-meta{display:flex;align-items:center;gap:8px}
-.db-src{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#c04a12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
 .db-temp{font-family:'Sora';font-size:30px;font-weight:700;letter-spacing:-1px;color:var(--ink)}
 .db-temp small{font-size:15px;color:var(--muted);margin-left:1px;vertical-align:top;position:relative;top:4px}
 .db-wx{font-weight:600;font-size:14px;margin-bottom:3px}
@@ -740,13 +714,11 @@ a{color:var(--fl2)}
 .db-skel{height:12px;border-radius:6px;margin:10px 0;background:linear-gradient(90deg,#f1ede6 25%,#e8e2d8 50%,#f1ede6 75%);background-size:200% 100%;animation:dbsk 1.2s infinite linear}
 .db-skel.big{height:120px}
 @keyframes dbsk{to{background-position:-200% 0}}
-@media (max-width:1180px){ .db-feat img{width:180px;height:112px} }
 @media (max-width:980px){ .db-row2{grid-template-columns:1fr} }
-@media (max-width:760px){ .db-vids{grid-template-columns:repeat(2,minmax(0,1fr))} .db-rrow{grid-template-columns:1fr} .db-heads{grid-template-columns:1fr} .db-feat{flex-direction:column} .db-feat img{width:100%;height:170px} .db-card-h{flex-wrap:wrap} }
+@media (max-width:760px){ .db-card-h{flex-wrap:wrap} }
 .db-card-h .tiny{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 /* ---- Dashboard: Daily to-do (brief, to-do, email, calendar) ---- */
-.db-tabs button.sep{margin-left:8px;position:relative}
-.db-tabs button.sep::before{content:"";position:absolute;left:-5px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.db-row2.solo{grid-template-columns:minmax(0,560px)}
 .dt-empty{padding:16px 14px;margin:12px 0 4px;border-radius:12px;background:var(--paper);font-size:13px;line-height:1.5;color:var(--ink2)}
 .dt-empty b{display:block;font-size:14px;color:var(--ink);margin-bottom:2px}
 .dt-empty .db-link{font-size:13px}
@@ -3001,13 +2973,13 @@ function rDashboard(m){
   })();
   const tot6r = revM.reduce((a,b)=>a+b,0), tot6e = expM.reduce((a,b)=>a+b,0);
 
-  const dt = dtOn(), cardTabs = (dt ? DT_TABS : []).concat(ANDROID_APP ? [] : WR_TABS);
+  const dt = dtOn(), cardTabs = dt ? DT_TABS : [];
   if(!cardTabs.some(t=>t[0]===wrTab)) wrTab = cardTabs.length ? cardTabs[0][0] : '';
   const newsCard = !cardTabs.length ? '' :
-    '<div class="card db-card db-news"><div class="db-card-h"><span class="db-ic">'+ICONS[dt?'rem':'stat']+'</span><h3>'+(dt?'Daily to-do':'Watch &amp; Read')+'</h3>'+
-      '<div class="db-tabs">'+cardTabs.map(t=>'<button data-wtab="'+t[0]+'" class="'+(wrTab===t[0]?'on':'')+(dt&&t[0]==='watch'?' sep':'')+'">'+t[1]+'</button>').join('')+'</div>'+
+    '<div class="card db-card db-news"><div class="db-card-h"><span class="db-ic">'+ICONS.rem+'</span><h3>Daily to-do</h3>'+
+      '<div class="db-tabs">'+cardTabs.map(t=>'<button data-wtab="'+t[0]+'" class="'+(wrTab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>'+
       '<span class="tiny" id="db-news-at" style="margin-left:auto"></span><button class="db-link" id="db-news-re" title="Refresh">↻</button></div>'+
-      '<div id="db-news-q"></div><div id="db-news-b"></div></div>';
+      '<div id="db-news-b"></div></div>';
 
   m.innerHTML = appHeaderHTML()+
   '<div class="dx'+(anim?' dx-anim':'')+'">'+
@@ -3038,11 +3010,10 @@ function rDashboard(m){
       '<div class="dx-chart-w">'+chart+'<div class="dx-tip" id="dx-tip"></div></div></div>'+
     '<div class="card dx-card dx-quick"><div class="dx-card-h"><div><h3>Quick access</h3><div class="tiny">Jump straight in</div></div></div><div class="dx-tiles">'+tiles+'</div></div>'+
   '</div>'+
-  // Daily to-do (brief, to-do, email, calendar for sales@flamects.com) and
-  // Watch & Read share one card. The Android app leaves out Watch & Read
-  // and Tenders & business requirements (PC only).
+  // Daily to-do (brief, to-do, email, calendar for sales@flamects.com).
+  // The Android app leaves out Tenders & business requirements (PC only).
   (ANDROID_APP ? (newsCard ? '<div class="db-row2">'+newsCard+'</div>' : '') :
-  '<div class="db-row2">'+
+  '<div class="db-row2'+(newsCard?'':' solo')+'">'+
     newsCard+
     '<div class="db-side">'+
     '<div class="card db-card db-opp"><div class="db-card-h"><span class="db-ic">'+ICONS.qtn+'</span><h3>Tenders & business requirements</h3><span class="tiny">Qatar</span></div>'+
@@ -3083,59 +3054,26 @@ function rDashboard(m){
   $$('[data-go]',m).forEach(b=>{ b.onclick = ()=>nav(b.dataset.go); b.onkeydown = e=>{ if(e.key==='Enter') nav(b.dataset.go); }; });
   if(newsCard){
     $$('[data-wtab]',m).forEach(b=>b.onclick=()=>dtGoTab(b.dataset.wtab));
-    $('#db-news-re').onclick = ()=>{ showCard(true); showDoha(true); };
-    showCard(false);
+    $('#db-news-re').onclick = ()=>{ showDT(true); showDoha(true); };
+    showDT(false);
     // The brief is re-read every 10 minutes while the Dashboard is open
     // (Claude refreshes it every 3 hours).
     clearInterval(window.__dtTimer);
     window.__dtTimer = setInterval(()=>{ if(!document.getElementById('db-news-b')){ clearInterval(window.__dtTimer); return; }
-      if(wrTab!=='watch' && wrTab!=='read') showDT(false); }, 10*60000);
+      showDT(false); }, 10*60000);
   }
   showDoha(false);
   clearInterval(window.__dbClock);
   window.__dbClock = setInterval(()=>{ const c = document.getElementById('db-clock'); if(!c){ clearInterval(window.__dbClock); return; } c.textContent = dohaTime(); }, 15000);
 }
 
-/* ---- Dashboard: Watch & Read, Doha weather ----
-   The installed app fetches the fixed sources in feeds.js through
-   app://flame/__feed/<key> (the main process does the download). The web
-   version reads the video feeds through rss2json and Wikipedia / the
-   weather site directly. Results are kept for a while (and in this
-   computer's storage) so the Dashboard opens instantly and still shows the
-   last list when offline. */
+/* ---- Dashboard: Doha weather ----
+   The installed app fetches the weather through app://flame/__feed/weather
+   (the main process does the download); the web version reads it
+   directly. Results are kept for a while (and in this computer's storage)
+   so the Dashboard opens instantly and still shows the last reading offline. */
 const FEED_URLS = {};
-const WR_TABS = [['watch','Watch'],['read','Read']];
-const WATCH_KEYS = ['yt-ted','yt-natgeo','yt-kurz','yt-aje','yt-bloomberg'];
-const FEED_SOURCE = {'yt-ted':'TED','yt-natgeo':'National Geographic','yt-kurz':'Kurzgesagt','yt-aje':'Al Jazeera English','yt-bloomberg':'Bloomberg'};
-let wrTab = '';   // the card's open tab: brief / todo / mail / cal (Daily to-do) or watch / read
-// Quote of the day: a fixed list, one per calendar day.
-const QUOTES = [
-  ['Well done is better than well said.','Benjamin Franklin'],
-  ['Price is what you pay. Value is what you get.','Warren Buffett'],
-  ['Rule No. 1: Never lose money. Rule No. 2: Never forget rule No. 1.','Warren Buffett'],
-  ['Your most unhappy customers are your greatest source of learning.','Bill Gates'],
-  ['The best way to predict the future is to invent it.','Alan Kay'],
-  ['Stay hungry, stay foolish.','Steve Jobs'],
-  ['Your time is limited, so don\'t waste it living someone else\'s life.','Steve Jobs'],
-  ['Chance favours only the prepared mind.','Louis Pasteur'],
-  ['Genius is one percent inspiration and ninety-nine percent perspiration.','Thomas Edison'],
-  ['A journey of a thousand miles begins with a single step.','Laozi'],
-  ['Knowing is not enough; we must apply. Willing is not enough; we must do.','Johann Wolfgang von Goethe'],
-  ['Do what you can, with what you have, where you are.','Theodore Roosevelt'],
-  ['Far and away the best prize that life offers is the chance to work hard at work worth doing.','Theodore Roosevelt'],
-  ['Control your destiny or someone else will.','Jack Welch'],
-  ['Trust in God, but tie your camel.','Arab proverb'],
-  ['Measure twice, cut once.','Proverb'],
-  ['The best time to plant a tree was twenty years ago. The second best time is now.','Proverb'],
-  ['Well begun is half done.','Proverb'],
-  ['If you want to go fast, go alone. If you want to go far, go together.','African proverb'],
-  ['Quality means doing it right when no one is looking.','Henry Ford']
-];
-function quoteHTML(){
-  const day = Math.floor((Date.now() + 3*3600000) / 86400000);   // changes at midnight Doha time
-  const q = QUOTES[day % QUOTES.length];
-  return '<div class="db-quote"><span class="db-quote-m">“</span><div><div class="db-quote-t">'+esc(q[0])+'</div><div class="db-quote-a">— '+esc(q[1])+' · Quote of the day</div></div></div>';
-}
+let wrTab = '';   // the Daily to-do card's open tab: brief / todo / mail / cal
 const dbMem = {};
 function dbStore(k, v){ if(v===undefined){ if(dbMem[k]) return dbMem[k]; try{ return dbMem[k] = JSON.parse(localStorage.getItem('flame.db.'+k)||'null'); }catch(e){ return null; } }
   dbMem[k] = v; try{ localStorage.setItem('flame.db.'+k, JSON.stringify(v)); }catch(e){} }
@@ -3153,112 +3091,6 @@ async function feedGet(key){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return await r.text();
   } finally { clearTimeout(t); }
-}
-function plainText(html){ try{ return (new DOMParser().parseFromString('<p>'+(html||'')+'</p>','text/html').body.textContent||'').replace(/\s+/g,' ').trim(); }catch(e){ return ''; } }
-function parseFeed(key, text){
-  const okLink = u => /^https?:\/\//i.test(u||'') ? u : '';
-  const out = [];
-  if(/^\s*\{/.test(text)){   // rss2json (web version)
-    const j = JSON.parse(text);
-    (j.items||[]).forEach(it=>out.push({title:it.title, link:okLink(it.link), date:Date.parse(String(it.pubDate||'').replace(' ','T')+'Z'), source:'', desc:plainText(it.description), img:okLink(it.thumbnail || (it.enclosure&&it.enclosure.link))}));
-  } else {
-    const doc = new DOMParser().parseFromString(text, 'text/xml');
-    doc.querySelectorAll('entry').forEach(it=>{   // Atom (YouTube channel feeds)
-      const g = n => { const e = it.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; };
-      const ln = [...it.getElementsByTagName('link')].find(l=>(l.getAttribute('rel')||'alternate')==='alternate');
-      const th = it.getElementsByTagNameNS('*','thumbnail')[0];
-      out.push({title:g('title'), link:okLink(ln&&ln.getAttribute('href')), date:Date.parse(g('published')), source:g('name'), desc:'', img:okLink(th&&th.getAttribute('url'))});
-    });
-    doc.querySelectorAll('item').forEach(it=>{
-      const g = n => { const e = it.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; };
-      const media = it.getElementsByTagNameNS('*','thumbnail')[0] || it.getElementsByTagNameNS('*','content')[0];
-      const enc = it.getElementsByTagName('enclosure')[0];
-      const src = it.getElementsByTagName('source')[0];
-      out.push({title:g('title'), link:okLink(g('link')), date:Date.parse(g('pubDate')), source:src?src.textContent.trim():'',
-        desc:src?'':plainText(g('description')), img:okLink((media&&media.getAttribute('url')) || (enc&&/image/.test(enc.getAttribute('type')||'')&&enc.getAttribute('url')))});
-    });
-  }
-  return out.filter(x=>x.title && x.link).map(x=>{
-    x.source = FEED_SOURCE[key] || x.source || '';
-    if(!(x.date>0)) x.date = 0;
-    return x;
-  });
-}
-async function loadFeeds(cacheKey, keys, force, max, keep){
-  const cached = dbStore(cacheKey);
-  if(!force && cached && Date.now()-cached.at < 15*60000) return cached;
-  const res = await Promise.allSettled(keys.map(k=>feedGet(k).then(t=>parseFeed(k,t))));
-  const seen = new Set(), items = [];
-  res.forEach(r=>{ if(r.status==='fulfilled') r.value.forEach(x=>{ const k = x.title.toLowerCase().slice(0,80); if(!seen.has(k) && (!keep || keep(x))){ seen.add(k); items.push(x); } }); });
-  if(!items.length){
-    if(cached) return Object.assign({}, cached, {stale:true});
-    if(res.some(r=>r.status==='fulfilled')){ const v = {at:Date.now(), items:[]}; dbStore(cacheKey, v); return v; }
-    throw new Error('offline');
-  }
-  items.sort((a,b)=>b.date-a.date);
-  const v = {at:Date.now(), items:items.slice(0,max)};
-  dbStore(cacheKey, v); return v;
-}
-function watchHTML(v){
-  if(!v.items.length) return '<div class="empty">No videos right now.</div>';
-  return '<div class="db-vids">'+v.items.map(x=>'<a class="db-vid" href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'+
-    '<span class="db-vid-th">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="db-play">▶</span></span>'+
-    '<span class="db-meta"><span class="db-src">'+esc(x.source)+'</span>'+(x.date?'<span class="tiny">'+agoText(x.date)+'</span>':'')+'</span>'+
-    '<span class="db-ht">'+esc(x.title)+'</span></a>').join('')+'</div>'+
-    (v.stale?'<div class="tiny" style="margin-top:8px">Offline — showing the last saved videos.</div>':'');
-}
-async function loadWatch(force){
-  const ck = 'watch', cached = dbStore(ck);   // also read by showWR via dbStore(wrTab)
-  if(!force && cached && Date.now()-cached.at < 30*60000) return cached;
-  const res = await Promise.allSettled(WATCH_KEYS.map(k=>feedGet(k).then(t=>parseFeed(k,t))));
-  // the two newest proper videos (no Shorts) from each channel, newest first
-  const items = [];
-  res.forEach(r=>{ if(r.status==='fulfilled') r.value.filter(x=>!/\/shorts\//.test(x.link)).sort((a,b)=>b.date-a.date).slice(0,2).forEach(x=>items.push(x)); });
-  if(!items.length){ if(cached) return Object.assign({}, cached, {stale:true}); throw new Error('offline'); }
-  items.sort((a,b)=>b.date-a.date);
-  const v = {at:Date.now(), items:items.slice(0,9)};
-  dbStore(ck, v); return v;
-}
-function readHTML(v){
-  const d = v.d || {}, ok = u => /^https?:\/\//i.test(u||'') ? u : '';
-  const link = x => ok(x && x.content_urls && x.content_urls.desktop && x.content_urls.desktop.page);
-  const a = (href, inner, cls) => href ? '<a class="'+cls+'" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>' : '<div class="'+cls+'">'+inner+'</div>';
-  let h = '';
-  const t = d.tfa;
-  if(t) h += '<div class="db-rsec">Today\'s featured article</div>'+a(link(t),
-    (t.thumbnail&&ok(t.thumbnail.source)?'<img src="'+esc(t.thumbnail.source)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+
-    '<div><h4>'+esc((t.titles&&t.titles.normalized)||t.title||'')+'</h4><p>'+esc(t.extract||'')+'</p><span class="db-more">Read the full article ↗</span></div>', 'db-feat'+(t.thumbnail?'':' noimg'));
-  const im = d.image;
-  const pic = im && ((im.image && ok(im.image.source)) || (im.thumbnail && ok(im.thumbnail.source)));
-  const otd = (d.onthisday||[]).slice(0,4);
-  h += '<div class="db-rrow">';
-  if(pic) h += '<div class="db-pod">'+a(ok(im.file_page), '<img src="'+esc(im.thumbnail&&ok(im.thumbnail.source)||pic)+'" alt="" loading="lazy" referrerpolicy="no-referrer">', 'db-pod-img')+
-    '<div class="db-rsec">Picture of the day</div><div class="tiny">'+esc(plainText(im.description&&(im.description.html||im.description.text)||'').slice(0,160))+'</div></div>';
-  if(otd.length) h += '<div class="db-otd"><div class="db-rsec">On this day</div>'+otd.map(e=>
-    '<div class="db-otd-r"><b class="num">'+esc(String(e.year||''))+'</b><span>'+esc(e.text||'')+'</span></div>').join('')+'</div>';
-  h += '</div>';
-  return (h || '<div class="empty">Nothing to read right now.</div>')+(v.stale?'<div class="tiny" style="margin-top:8px">Offline — showing the last saved page.</div>':'');
-}
-async function loadRead(force){
-  const ck = 'read', cached = dbStore(ck), today = todayISO();
-  if(!force && cached && cached.day===today && Date.now()-cached.at < 3*3600000) return cached;
-  try{ const v = {at:Date.now(), day:today, d:JSON.parse(await feedGet('wiki'))}; dbStore(ck, v); return v; }
-  catch(e){ if(cached) return Object.assign({}, cached, {stale:true}); throw e; }
-}
-async function showWR(force){
-  const box = document.getElementById('db-news-b'); if(!box) return;
-  const tab = wrTab, cached = dbStore(tab), html = tab==='watch' ? watchHTML : readHTML;
-  box.innerHTML = cached ? html(cached) : '<div class="db-skel big"></div>'+'<div class="db-skel"></div>'.repeat(4);
-  try{
-    const v = await (tab==='watch' ? loadWatch(force) : loadRead(force));
-    const b2 = document.getElementById('db-news-b'); if(!b2 || wrTab!==tab) return;
-    b2.innerHTML = html(v);
-    const at = document.getElementById('db-news-at'); if(at) at.textContent = v.stale ? 'offline' : 'Updated '+agoText(v.at);
-  }catch(e){
-    const b2 = document.getElementById('db-news-b'); if(!b2 || wrTab!==tab) return;
-    if(!cached) b2.innerHTML = '<div class="empty"><b>Could not load</b>Check the internet connection, then press ↻.</div>';
-    const at = document.getElementById('db-news-at'); if(at) at.textContent = 'offline';
-  }
 }
 const WX = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',80:'Showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
 // Official tender portals in Qatar for Flame's lines of work (road work
@@ -3368,7 +3200,7 @@ function dtEvents(b){
   return dtArr(b && b.calendar).filter(e=>e && e.title && dtDay(e.start)).sort((a,c)=>String(a.start).localeCompare(String(c.start))).slice(0,40);
 }
 function dtNotConnected(){
-  return '<div class="dt-empty"><b>Outlook is not connected yet</b>The morning brief, email triage and calendar for sales@flamects.com appear here once Claude\'s 3-hourly update is switched on.'+
+  return '<div class="dt-empty"><b>Outlook is not connected yet</b>The morning brief, email triage and calendar for sales@flamects.com appear here once Outlook is connected.'+
     ' Your FlameCTS to-dos are already under <button class="db-link" data-dtgo="todo">To-do</button>.</div>';
 }
 function dtStale(b){
@@ -3511,7 +3343,7 @@ function dtBind(box){
 function dtGoTab(tab){
   wrTab = tab;
   $$('[data-wtab]').forEach(x=>x.classList.toggle('on', x.dataset.wtab===tab));
-  showCard(false);
+  showDT(false);
 }
 async function showDT(force){
   const box = document.getElementById('db-news-b'); if(!box) return;
@@ -3530,12 +3362,6 @@ async function showDT(force){
     if(!c){ const b2 = document.getElementById('db-news-b'); if(b2 && wrTab===tab){ b2.innerHTML = dtHTML(tab, null); dtBind(b2); } }
     const at = document.getElementById('db-news-at'); if(at) at.textContent = 'offline';
   }
-}
-function showCard(force){
-  const q = document.getElementById('db-news-q');
-  const wr = wrTab==='watch' || wrTab==='read';
-  if(q) q.innerHTML = wr ? quoteHTML() : '';
-  return wr ? showWR(force) : showDT(force);
 }
 function kpi(lbl, val, sub, cls, navId){
   const clickable = navId ? ' clickable" tabindex="0" role="button" onclick="nav(\''+navId+'\')" onkeydown="if(event.key===\'Enter\')nav(\''+navId+'\')' : '';
