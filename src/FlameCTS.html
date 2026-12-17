@@ -2421,6 +2421,8 @@ async function doLogin(uidRaw, pass){
   }
   MY_PROFILE = prof;
   await loadTeam();
+  const dataErr = await loadLiveAfterSignIn();
+  if(dataErr){ MY_PROFILE = null; TEAM = []; try{ await sb.auth.signOut(); }catch(e){} return dataErr; }
   await enterApp();
   logAudit('Sign in', prof.name);
   return null;
@@ -9520,8 +9522,17 @@ function backupJSON(){
 /* =====================================================================
    BOOT
    ===================================================================== */
+// True once S holds the shared data read from the server in this session.
+let liveLoaded = false;
+// Before signing in this only uses data that came from the server: the live
+// copy if it can be read in time, otherwise this PC's own saved copy of it.
+// A new PC has neither, so S stays empty until loadLiveAfterSignIn() reads
+// the shared data. (It used to fill in the built-in sample data here, and
+// the first save after signing in then mixed that sample into the real
+// data for everyone -- different Trial Balance and Balance Sheet figures.)
 async function loadSharedState(){
-  const cached = Store.cacheRead();
+  const c = Store.cacheRead();
+  const cached = c && c._rev ? c : null;
 
   // The Supabase client retries transient network failures internally
   // (several seconds of backoff) before giving up. We don't want the app
@@ -9533,10 +9544,7 @@ async function loadSharedState(){
       const remote = await Store.loadRemote();
       Store.online = true;
       if(remote){ Store.cacheWrite(remote); return remote; }
-      const fresh = seed();
-      await Store.saveRemote(fresh);
-      Store.cacheWrite(fresh);
-      return fresh;
+      return null;   // nothing readable before signing in
     }catch(e){
       Store.online = false;
       return null;
@@ -9549,17 +9557,203 @@ async function loadSharedState(){
   if(first === 'timeout'){
     Store.online = false; // presumed offline until the background attempt proves otherwise
     remotePromise.then(remote => {
-      if(remote){ S = remote; if(MY_PROFILE) render(); } // adopt live data once it arrives
+      // adopt live data once it arrives (unless signing in already loaded a newer read)
+      if(remote && !liveLoaded){ S = remote; liveLoaded = true; try{ upgradeState(); }catch(e){ console.error('Flame upgrade error:', e); } if(MY_PROFILE) render(); }
     });
-    return cached || seed();
+    return cached;
   }
-  return first || cached || seed();
+  if(first){ liveLoaded = true; return first; }
+  return cached;
+}
+// Called right after signing in, before the app opens: makes sure S is the
+// shared data from the server. Returns an error message, or null when ready.
+async function loadLiveAfterSignIn(){
+  if(liveLoaded && S) return null;
+  try{
+    const remote = await Store.loadRemote();
+    Store.online = true;
+    if(remote){ S = remote; liveLoaded = true; Store.cacheWrite(S); upgradeState(); return null; }
+    // Nothing on the server at all: only the very first sign-in of a new
+    // company (its first Super Admin) starts from the built-in data.
+    if(MY_PROFILE && MY_PROFILE.role==='Super Admin' && TEAM.length<=1){
+      S = seed(); liveLoaded = true; upgradeState();
+      await Store.saveRemote(S); Store.cacheWrite(S);
+      return null;
+    }
+    return 'Signed in, but no company data was found on the server. Nothing has been changed. Contact your Super Admin.';
+  }catch(e){
+    Store.online = false;
+    if(S && S._rev) return null;   // offline: carry on with this PC's own copy of the shared data
+    S = null;
+    return 'Signed in, but your company data could not be loaded on this PC. Check the internet connection and sign in again.';
+  }
 }
 function setLoginBusy(busy, msg){
   const btn = $('#li-submit'); if(btn) btn.disabled = busy;
   const c = $('#li-conn'); if(c) c.textContent = msg || '';
 }
 
+// Brings a loaded copy of the shared data up to date with this version
+// (fields and codes added by later versions). Safe to run more than once.
+function upgradeState(){
+  // Fill in any fields that didn't exist yet in an older saved copy of
+  // the shared data, so upgrades never lose existing bookings/ledger/etc.
+  if(!S.bookNames) S.bookNames = ['Alex & Bijo','Benson','Kenza','Stanly'];
+  if(S.bookEntries) S.bookEntries.forEach(e => { if(!e.id) e.id = uid('be'); });
+  if(!S.categories) S.categories = seed().categories;
+  if(!S.txnTypes) S.txnTypes = seed().txnTypes;
+  if(!S.masterCodes) S.masterCodes = seed().masterCodes;
+  if(S.masterCodes) S.masterCodes.forEach(g => { if(!g.id) g.id = uid('mc'); if(!g.subs) g.subs = []; g.subs.forEach(s => { if(!s.id) s.id = uid('mcs'); }); });
+  if(S.masterCodes) MC_FIXED.forEach(code => { if(!S.masterCodes.find(g=>g.code===code)) S.masterCodes.push({id:uid('mc'), code, name:'', subs:[]}); });
+  // Backfill Main/Sub Codes the Accounting pages need (chart of accounts
+  // for Ledger/Invoices/Receipts/Payments/Partner Books/Salaries). Safe
+  // to run every boot — it only adds codes that are missing.
+  if(S.masterCodes && ensureAccountingCodes()) save();
+  if(S.masterCodes && ensureUserChartOfAccounts()) save();
+  if(!S.employees) S.employees = [...new Set(S.salaries.map(s=>s.employee).filter(Boolean))];
+  if(S.meta) S.meta.company = 'Flame Contracting Trading & Service WLL';
+  if(S.meta && !S.meta.crNo) S.meta.crNo = '82251';
+  if(S.meta && !S.meta.clNo) S.meta.clNo = '124686';
+  if(S.meta && !S.meta.establishmentNo) S.meta.establishmentNo = '16-1161-00';
+  if(!S.customers) S.customers = {};
+  if(S.raviSettlements) S.raviSettlements.forEach(r=>{ if(!r.id) r.id = uid('rvs'); });
+  if(S.bookNames && !S.bookNames.includes('Driver — Ravi')) S.bookNames.push('Driver — Ravi');
+  if(!S.messages) S.messages = [];
+  if(!S.contacts) S.contacts = [];
+  // Third vehicle (plate 685541) has its own Sub Codes reserved on the
+  // Master Code page (4102/5102/5202/5302/5402) but wasn't in the
+  // Equipment list yet on older saved data — add a placeholder record so
+  // it shows up in Fuel Tracking / Equipment Listings / bookings and can
+  // be matched against the Ledger the moment entries exist for it.
+  if(S.equipment && !S.equipment.find(e=>e.plate==='685541')){
+    S.equipment.push({id:uid('eq'), name:'Vehicle 685541', plate:'685541', category:'',
+      desc:'Placeholder vehicle record for plate 685541 — reserved on the Master Code chart of accounts but not yet matched to any General Ledger or Detailed Trial Balance transaction. Update this record with the vehicle\'s real name, category and day rate once known.',
+      specs:'', terms:'', dayRate:0, status:'Available', images:[], created:todayISO()});
+  }
+  // Second entry for plate 874281 — mirrors the 685541 fallback above so
+  // existing saved data also picks up the extra 'Vehicle 874281'
+  // placeholder record (added alongside the existing Montero Sports
+  // record) without waiting for a fresh install. Checked by id, not
+  // plate, since plate 874281 is already in use by eq_montero.
+  if(S.equipment && !S.equipment.find(e=>e.id==='eq_874281_2')){
+    S.equipment.push({id:'eq_874281_2', name:'Vehicle 874281', plate:'874281', category:'',
+      desc:'Placeholder vehicle record for plate 874281, added alongside the existing Montero Sports record. Update this record with the vehicle\'s real name, category and day rate once known.',
+      specs:'', terms:'', dayRate:0, status:'Available', images:[], created:todayISO()});
+  }
+  if(!S.fuelLogs) S.fuelLogs = [];
+  // One spelling per regular driver (e.g. "AyoobKhan" -> "Ayoob Khan").
+  if(mergeFuelDriverNames()) save();
+  // Backfill the correct per-vehicle Main/Sub Code onto any Rental Income
+  // receipt that's missing one (see ensureReceiptLedgerCodes() above) —
+  // run after the equipment placeholders above so 685541/874281's own
+  // records exist to match against. Safe every boot; only fills gaps.
+  if(S.masterCodes && ensureReceiptLedgerCodes()) save();
+  if(!S.timesheets) S.timesheets = [];
+  if(!S.advances) S.advances = [];
+  if(!S.coverLetters) S.coverLetters = [];
+  if(S.meta && syncSeqCounters()) save();
+  // The old default invoice note is no longer used (Stan, 01/12/2026);
+  // remove it once from invoices whose note is exactly that sentence.
+  if(S.meta && !S.meta.invNoteCleanV1){
+    (S.invoices||[]).forEach(v=>{ if(String(v.notes||'').trim()==='Payment by cash or bank transfer to Doha Bank current account.') v.notes=''; });
+    S.meta.invNoteCleanV1 = true;
+    save();
+  }
+  // Stan's Road Work Support Vehicle cover letter (29/11/2026), added once.
+  if(S.meta && !S.meta.covSamplesV2){
+    if(!S.coverLetters.find(c=>c.id==='cvsmp_rsv')) S.coverLetters.push({id:'cvsmp_rsv', created:'2026-11-29T20:15:04Z', body:"Dear Sir/Madam,\n\nThank you for your inquiry regarding the supply of a Road Work Support Vehicle with Driver and Fuel.\n\nPlease find our quotation attached. It includes our rates, the terms and conditions, and the details of the vehicle we propose to supply.\nWe are confident that our vehicle and services will meet your project requirements. We are ready to mobilize as soon as we receive confirmation.\nPlease issue the Local Purchase Order (LPO) at your earliest convenience so we can start the work without delay.\n\nIf you have any questions or need anything else, please contact us. We look forward to working with you.\n\nThank you for considering us."});
+    S.meta.covSamplesV2 = true;
+    save();
+  }
+  // 1.68.0 also added a general "Quotation submission" letter Stan did not
+  // ask for; it is removed once unless it was edited.
+  if(S.meta && !S.meta.covCleanV3){
+    S.coverLetters = S.coverLetters.filter(c=>!(c.id==='cvsmp_qtn' && c.body===CV_DEFAULT_BODY));
+    S.meta.covCleanV3 = true;
+    save();
+  }
+  // Headings came in 1.70.0: give Stan's first letter its heading once.
+  if(S.meta && !S.meta.covHeadV4){
+    const r = S.coverLetters.find(c=>c.id==='cvsmp_rsv');
+    if(r && !String(r.heading||'').trim()) r.heading = 'Road Work Support Vehicle with Driver and Fuel';
+    S.meta.covHeadV4 = true;
+    save();
+  }
+  if(!S.quotations) S.quotations = [];
+  if(S.meta && S.meta.seq && S.meta.seq.qtn===undefined) S.meta.seq.qtn = 1;
+  // Starter sample quotations (Quotations -> Sample), added once. Fixed
+  // ids so two devices adding them at the same time merge into one set,
+  // and the meta flag stops a deleted sample from coming back. Rates are
+  // left at 0 to be filled in; "Use" asks for a rate before saving.
+  if(S.meta && !S.meta.qtnSamplesV1){
+    [['qsmp_rsv','Road Support Vehicle with driver (arrow board & beacon lights)'],
+     ['qsmp_tanker','Water Tanker with driver'],
+     ['qsmp_boom','Boom Truck with operator'],
+     ['qsmp_tma','TMA Vehicle (Truck Mounted Attenuator) with driver']].forEach((x,i)=>{
+      if(S.quotations.find(q=>q.id===x[0])) return;
+      S.quotations.push({id:x[0], no:'SAMPLE-'+String(i+1).padStart(3,'0'), sample:true, date:todayISO(), validUntil:addDaysISO(todayISO(),5),
+        company:'', attn:'', items:[{desc:x[1], qty:1, days:1, period:['Day'], rate:0}], period:['Day'], notes:'', attachSeal:false, attachSign:false});
+    });
+    if(S.meta.seq) S.meta.seq.qsmp = Math.max(S.meta.seq.qsmp||0, 4);
+    S.meta.qtnSamplesV1 = true;
+    save();
+  }
+  // Backfill: invoices don't carry their own due date any more -- the due
+  // date is always the invoice date (see invoiceForm's onSave, which sets
+  // v.due=v.date on every create/edit). Invoices saved before that change
+  // (e.g. INV-2026-011, whose due date was still a month past its 30 Aug
+  // 2026 invoice date) can be out of step; straighten those out here so
+  // every invoice follows the same rule without needing to be re-opened
+  // and re-saved by hand. Safe to run every boot -- a no-op once fixed.
+  if(S.invoices){
+    let dueFixed = false;
+    S.invoices.forEach(v=>{ if(v.due !== v.date){ v.due = v.date; dueFixed = true; } });
+    if(dueFixed) save();
+  }
+  if(S.perms){
+    if(S.perms.Manager && S.perms.Manager.quotations===undefined) S.perms.Manager.quotations = 'edit';
+    if(S.perms.Staff && S.perms.Staff.quotations===undefined) S.perms.Staff.quotations = 'edit';
+    // New "Print / Pending Approval" page -- carry over the same level
+    // an existing install already has on Receipts, so nobody who could
+    // see receipt vouchers before suddenly loses the ability to see
+    // which ones are waiting on approval.
+    if(S.perms.Manager && S.perms.Manager.pendingapproval===undefined) S.perms.Manager.pendingapproval = S.perms.Manager.receipts!==undefined ? S.perms.Manager.receipts : 'edit';
+    if(S.perms.Staff && S.perms.Staff.pendingapproval===undefined) S.perms.Staff.pendingapproval = S.perms.Staff.receipts!==undefined ? S.perms.Staff.receipts : 'view';
+    // The standalone "Business / Customers" page/permission was removed --
+    // any leftover S.perms[role].customers from an older install is just
+    // an unused key now (nothing reads it), left in place rather than
+    // deleted so this stays a pure no-op migration step.
+    ensureAdminRole();
+    if(S.perms.Manager && S.perms.Manager.contacts===undefined) S.perms.Manager.contacts = 'edit';
+    if(S.perms.Staff && S.perms.Staff.contacts===undefined) S.perms.Staff.contacts = 'edit';
+    if(S.perms.Manager && S.perms.Manager.fuel===undefined) S.perms.Manager.fuel = 'edit';
+    if(S.perms.Staff && S.perms.Staff.fuel===undefined) S.perms.Staff.fuel = 'edit';
+    // New Business / Time Sheet page -- same access as Petrol Tracking.
+    if(S.perms.Manager && S.perms.Manager.timesheet===undefined) S.perms.Manager.timesheet = S.perms.Manager.fuel || 'edit';
+    if(S.perms.Staff && S.perms.Staff.timesheet===undefined) S.perms.Staff.timesheet = S.perms.Staff.fuel || 'edit';
+    // Business / Letter Head -- same access as Quotations.
+    if(S.perms.Manager && S.perms.Manager.letterhead===undefined) S.perms.Manager.letterhead = S.perms.Manager.quotations || 'edit';
+    if(S.perms.Staff && S.perms.Staff.letterhead===undefined) S.perms.Staff.letterhead = S.perms.Staff.quotations || 'edit';
+    // General / Cover Letter -- same access as Quotations.
+    if(S.perms.Manager && S.perms.Manager.coverletter===undefined) S.perms.Manager.coverletter = S.perms.Manager.quotations || 'edit';
+    if(S.perms.Staff && S.perms.Staff.coverletter===undefined) S.perms.Staff.coverletter = S.perms.Staff.quotations || 'edit';
+    // Business / Advance Payment -- same access as Payments.
+    if(S.perms.Manager && S.perms.Manager.advance===undefined) S.perms.Manager.advance = S.perms.Manager.payments || 'edit';
+    if(S.perms.Staff && S.perms.Staff.advance===undefined) S.perms.Staff.advance = S.perms.Staff.payments || 'view';
+    // Master Edit takes over the per-row "Edit" that used to live on
+    // General Ledger itself -- an existing install's Manager/Staff role
+    // could already edit ledger entries, so carry that same level over
+    // to the new page instead of silently losing edit access.
+    if(S.perms.Manager && S.perms.Manager.masteredit===undefined) S.perms.Manager.masteredit = S.perms.Manager.ledger!==undefined ? S.perms.Manager.ledger : 'edit';
+    if(S.perms.Staff && S.perms.Staff.masteredit===undefined) S.perms.Staff.masteredit = S.perms.Staff.ledger!==undefined ? S.perms.Staff.ledger : 'edit';
+    ['Manager','Staff','Super Admin'].forEach(role=>{
+      const p = S.perms[role]; if(!p) return;
+      const legacy = p.vouchers;
+      if(p.receipts===undefined) p.receipts = legacy!==undefined ? legacy : 'edit';
+      if(p.payments===undefined) p.payments = legacy!==undefined ? legacy : 'edit';
+    });
+  }
+}
 async function boot(){
   setLoginBusy(true, 'Connecting…');
 
@@ -9607,163 +9801,7 @@ async function boot(){
     // Load the shared business data (bookings, ledger, etc.) up front so
     // it's ready the instant someone signs in.
     S = await loadSharedState();
-    // Fill in any fields that didn't exist yet in an older saved copy of
-    // the shared data, so upgrades never lose existing bookings/ledger/etc.
-    if(!S.bookNames) S.bookNames = ['Alex & Bijo','Benson','Kenza','Stanly'];
-    if(S.bookEntries) S.bookEntries.forEach(e => { if(!e.id) e.id = uid('be'); });
-    if(!S.categories) S.categories = seed().categories;
-    if(!S.txnTypes) S.txnTypes = seed().txnTypes;
-    if(!S.masterCodes) S.masterCodes = seed().masterCodes;
-    if(S.masterCodes) S.masterCodes.forEach(g => { if(!g.id) g.id = uid('mc'); if(!g.subs) g.subs = []; g.subs.forEach(s => { if(!s.id) s.id = uid('mcs'); }); });
-    if(S.masterCodes) MC_FIXED.forEach(code => { if(!S.masterCodes.find(g=>g.code===code)) S.masterCodes.push({id:uid('mc'), code, name:'', subs:[]}); });
-    // Backfill Main/Sub Codes the Accounting pages need (chart of accounts
-    // for Ledger/Invoices/Receipts/Payments/Partner Books/Salaries). Safe
-    // to run every boot — it only adds codes that are missing.
-    if(S.masterCodes && ensureAccountingCodes()) save();
-    if(S.masterCodes && ensureUserChartOfAccounts()) save();
-    if(!S.employees) S.employees = [...new Set(S.salaries.map(s=>s.employee).filter(Boolean))];
-    if(S.meta) S.meta.company = 'Flame Contracting Trading & Service WLL';
-    if(S.meta && !S.meta.crNo) S.meta.crNo = '82251';
-    if(S.meta && !S.meta.clNo) S.meta.clNo = '124686';
-    if(S.meta && !S.meta.establishmentNo) S.meta.establishmentNo = '16-1161-00';
-    if(!S.customers) S.customers = {};
-    if(S.raviSettlements) S.raviSettlements.forEach(r=>{ if(!r.id) r.id = uid('rvs'); });
-    if(S.bookNames && !S.bookNames.includes('Driver — Ravi')) S.bookNames.push('Driver — Ravi');
-    if(!S.messages) S.messages = [];
-    if(!S.contacts) S.contacts = [];
-    // Third vehicle (plate 685541) has its own Sub Codes reserved on the
-    // Master Code page (4102/5102/5202/5302/5402) but wasn't in the
-    // Equipment list yet on older saved data — add a placeholder record so
-    // it shows up in Fuel Tracking / Equipment Listings / bookings and can
-    // be matched against the Ledger the moment entries exist for it.
-    if(S.equipment && !S.equipment.find(e=>e.plate==='685541')){
-      S.equipment.push({id:uid('eq'), name:'Vehicle 685541', plate:'685541', category:'',
-        desc:'Placeholder vehicle record for plate 685541 — reserved on the Master Code chart of accounts but not yet matched to any General Ledger or Detailed Trial Balance transaction. Update this record with the vehicle\'s real name, category and day rate once known.',
-        specs:'', terms:'', dayRate:0, status:'Available', images:[], created:todayISO()});
-    }
-    // Second entry for plate 874281 — mirrors the 685541 fallback above so
-    // existing saved data also picks up the extra 'Vehicle 874281'
-    // placeholder record (added alongside the existing Montero Sports
-    // record) without waiting for a fresh install. Checked by id, not
-    // plate, since plate 874281 is already in use by eq_montero.
-    if(S.equipment && !S.equipment.find(e=>e.id==='eq_874281_2')){
-      S.equipment.push({id:'eq_874281_2', name:'Vehicle 874281', plate:'874281', category:'',
-        desc:'Placeholder vehicle record for plate 874281, added alongside the existing Montero Sports record. Update this record with the vehicle\'s real name, category and day rate once known.',
-        specs:'', terms:'', dayRate:0, status:'Available', images:[], created:todayISO()});
-    }
-    if(!S.fuelLogs) S.fuelLogs = [];
-    // One spelling per regular driver (e.g. "AyoobKhan" -> "Ayoob Khan").
-    if(mergeFuelDriverNames()) save();
-    // Backfill the correct per-vehicle Main/Sub Code onto any Rental Income
-    // receipt that's missing one (see ensureReceiptLedgerCodes() above) —
-    // run after the equipment placeholders above so 685541/874281's own
-    // records exist to match against. Safe every boot; only fills gaps.
-    if(S.masterCodes && ensureReceiptLedgerCodes()) save();
-    if(!S.timesheets) S.timesheets = [];
-    if(!S.advances) S.advances = [];
-    if(!S.coverLetters) S.coverLetters = [];
-    if(S.meta && syncSeqCounters()) save();
-    // The old default invoice note is no longer used (Stan, 01/12/2026);
-    // remove it once from invoices whose note is exactly that sentence.
-    if(S.meta && !S.meta.invNoteCleanV1){
-      (S.invoices||[]).forEach(v=>{ if(String(v.notes||'').trim()==='Payment by cash or bank transfer to Doha Bank current account.') v.notes=''; });
-      S.meta.invNoteCleanV1 = true;
-      save();
-    }
-    // Stan's Road Work Support Vehicle cover letter (29/11/2026), added once.
-    if(S.meta && !S.meta.covSamplesV2){
-      if(!S.coverLetters.find(c=>c.id==='cvsmp_rsv')) S.coverLetters.push({id:'cvsmp_rsv', created:'2026-11-29T20:15:04Z', body:"Dear Sir/Madam,\n\nThank you for your inquiry regarding the supply of a Road Work Support Vehicle with Driver and Fuel.\n\nPlease find our quotation attached. It includes our rates, the terms and conditions, and the details of the vehicle we propose to supply.\nWe are confident that our vehicle and services will meet your project requirements. We are ready to mobilize as soon as we receive confirmation.\nPlease issue the Local Purchase Order (LPO) at your earliest convenience so we can start the work without delay.\n\nIf you have any questions or need anything else, please contact us. We look forward to working with you.\n\nThank you for considering us."});
-      S.meta.covSamplesV2 = true;
-      save();
-    }
-    // 1.68.0 also added a general "Quotation submission" letter Stan did not
-    // ask for; it is removed once unless it was edited.
-    if(S.meta && !S.meta.covCleanV3){
-      S.coverLetters = S.coverLetters.filter(c=>!(c.id==='cvsmp_qtn' && c.body===CV_DEFAULT_BODY));
-      S.meta.covCleanV3 = true;
-      save();
-    }
-    // Headings came in 1.70.0: give Stan's first letter its heading once.
-    if(S.meta && !S.meta.covHeadV4){
-      const r = S.coverLetters.find(c=>c.id==='cvsmp_rsv');
-      if(r && !String(r.heading||'').trim()) r.heading = 'Road Work Support Vehicle with Driver and Fuel';
-      S.meta.covHeadV4 = true;
-      save();
-    }
-    if(!S.quotations) S.quotations = [];
-    if(S.meta && S.meta.seq && S.meta.seq.qtn===undefined) S.meta.seq.qtn = 1;
-    // Starter sample quotations (Quotations -> Sample), added once. Fixed
-    // ids so two devices adding them at the same time merge into one set,
-    // and the meta flag stops a deleted sample from coming back. Rates are
-    // left at 0 to be filled in; "Use" asks for a rate before saving.
-    if(S.meta && !S.meta.qtnSamplesV1){
-      [['qsmp_rsv','Road Support Vehicle with driver (arrow board & beacon lights)'],
-       ['qsmp_tanker','Water Tanker with driver'],
-       ['qsmp_boom','Boom Truck with operator'],
-       ['qsmp_tma','TMA Vehicle (Truck Mounted Attenuator) with driver']].forEach((x,i)=>{
-        if(S.quotations.find(q=>q.id===x[0])) return;
-        S.quotations.push({id:x[0], no:'SAMPLE-'+String(i+1).padStart(3,'0'), sample:true, date:todayISO(), validUntil:addDaysISO(todayISO(),5),
-          company:'', attn:'', items:[{desc:x[1], qty:1, days:1, period:['Day'], rate:0}], period:['Day'], notes:'', attachSeal:false, attachSign:false});
-      });
-      if(S.meta.seq) S.meta.seq.qsmp = Math.max(S.meta.seq.qsmp||0, 4);
-      S.meta.qtnSamplesV1 = true;
-      save();
-    }
-    // Backfill: invoices don't carry their own due date any more -- the due
-    // date is always the invoice date (see invoiceForm's onSave, which sets
-    // v.due=v.date on every create/edit). Invoices saved before that change
-    // (e.g. INV-2026-011, whose due date was still a month past its 30 Aug
-    // 2026 invoice date) can be out of step; straighten those out here so
-    // every invoice follows the same rule without needing to be re-opened
-    // and re-saved by hand. Safe to run every boot -- a no-op once fixed.
-    if(S.invoices){
-      let dueFixed = false;
-      S.invoices.forEach(v=>{ if(v.due !== v.date){ v.due = v.date; dueFixed = true; } });
-      if(dueFixed) save();
-    }
-    if(S.perms){
-      if(S.perms.Manager && S.perms.Manager.quotations===undefined) S.perms.Manager.quotations = 'edit';
-      if(S.perms.Staff && S.perms.Staff.quotations===undefined) S.perms.Staff.quotations = 'edit';
-      // New "Print / Pending Approval" page -- carry over the same level
-      // an existing install already has on Receipts, so nobody who could
-      // see receipt vouchers before suddenly loses the ability to see
-      // which ones are waiting on approval.
-      if(S.perms.Manager && S.perms.Manager.pendingapproval===undefined) S.perms.Manager.pendingapproval = S.perms.Manager.receipts!==undefined ? S.perms.Manager.receipts : 'edit';
-      if(S.perms.Staff && S.perms.Staff.pendingapproval===undefined) S.perms.Staff.pendingapproval = S.perms.Staff.receipts!==undefined ? S.perms.Staff.receipts : 'view';
-      // The standalone "Business / Customers" page/permission was removed --
-      // any leftover S.perms[role].customers from an older install is just
-      // an unused key now (nothing reads it), left in place rather than
-      // deleted so this stays a pure no-op migration step.
-      ensureAdminRole();
-      if(S.perms.Manager && S.perms.Manager.contacts===undefined) S.perms.Manager.contacts = 'edit';
-      if(S.perms.Staff && S.perms.Staff.contacts===undefined) S.perms.Staff.contacts = 'edit';
-      if(S.perms.Manager && S.perms.Manager.fuel===undefined) S.perms.Manager.fuel = 'edit';
-      if(S.perms.Staff && S.perms.Staff.fuel===undefined) S.perms.Staff.fuel = 'edit';
-      // New Business / Time Sheet page -- same access as Petrol Tracking.
-      if(S.perms.Manager && S.perms.Manager.timesheet===undefined) S.perms.Manager.timesheet = S.perms.Manager.fuel || 'edit';
-      if(S.perms.Staff && S.perms.Staff.timesheet===undefined) S.perms.Staff.timesheet = S.perms.Staff.fuel || 'edit';
-      // Business / Letter Head -- same access as Quotations.
-      if(S.perms.Manager && S.perms.Manager.letterhead===undefined) S.perms.Manager.letterhead = S.perms.Manager.quotations || 'edit';
-      if(S.perms.Staff && S.perms.Staff.letterhead===undefined) S.perms.Staff.letterhead = S.perms.Staff.quotations || 'edit';
-      // General / Cover Letter -- same access as Quotations.
-      if(S.perms.Manager && S.perms.Manager.coverletter===undefined) S.perms.Manager.coverletter = S.perms.Manager.quotations || 'edit';
-      if(S.perms.Staff && S.perms.Staff.coverletter===undefined) S.perms.Staff.coverletter = S.perms.Staff.quotations || 'edit';
-      // Business / Advance Payment -- same access as Payments.
-      if(S.perms.Manager && S.perms.Manager.advance===undefined) S.perms.Manager.advance = S.perms.Manager.payments || 'edit';
-      if(S.perms.Staff && S.perms.Staff.advance===undefined) S.perms.Staff.advance = S.perms.Staff.payments || 'view';
-      // Master Edit takes over the per-row "Edit" that used to live on
-      // General Ledger itself -- an existing install's Manager/Staff role
-      // could already edit ledger entries, so carry that same level over
-      // to the new page instead of silently losing edit access.
-      if(S.perms.Manager && S.perms.Manager.masteredit===undefined) S.perms.Manager.masteredit = S.perms.Manager.ledger!==undefined ? S.perms.Manager.ledger : 'edit';
-      if(S.perms.Staff && S.perms.Staff.masteredit===undefined) S.perms.Staff.masteredit = S.perms.Staff.ledger!==undefined ? S.perms.Staff.ledger : 'edit';
-      ['Manager','Staff','Super Admin'].forEach(role=>{
-        const p = S.perms[role]; if(!p) return;
-        const legacy = p.vouchers;
-        if(p.receipts===undefined) p.receipts = legacy!==undefined ? legacy : 'edit';
-        if(p.payments===undefined) p.payments = legacy!==undefined ? legacy : 'edit';
-      });
-    }
+    if(S) upgradeState();
 
     // Resume an existing Supabase session if the browser already has one
     const { data: { session }, error: sessErr } = await sb.auth.getSession();
@@ -9773,7 +9811,12 @@ async function boot(){
       if(prof && prof.active){
         MY_PROFILE = prof;
         await loadTeam();
-        await enterApp();
+        const dataErr = await loadLiveAfterSignIn();
+        if(dataErr){
+          MY_PROFILE = null; TEAM = []; await sb.auth.signOut();
+          const box = $('#li-err');
+          box.style.color = 'var(--bad)'; box.textContent = dataErr; box.style.display = 'block';
+        } else await enterApp();
       } else if(prof && !prof.active){
         await sb.auth.signOut();
         const box = $('#li-err');
@@ -9784,7 +9827,7 @@ async function boot(){
     }
   }catch(e){
     console.error('Flame ERP startup error:', e);
-    if(!S) S = Store.cacheRead() || seed();
+    if(!S){ const c = Store.cacheRead(); if(c && c._rev) S = c; }
     try{ await sb.auth.signOut(); }catch(e2){} // don't get stuck holding a session we can't use
     const box = $('#li-err');
     box.style.color = 'var(--bad)';
