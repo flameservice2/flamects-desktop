@@ -4,6 +4,9 @@
 #fx-status{font-weight:600}
 #fx-status.ok{color:var(--ok)} #fx-status.busy{color:var(--muted)} #fx-status.bad{color:var(--bad)}
 #fx-last{color:var(--muted);margin-right:auto;order:-1}
+body.pg-dashboard #fx-last{visibility:hidden}
+body.pg-dashboard #fx-savebar{min-height:42px;padding-top:4px;padding-bottom:4px}
+body.pg-dashboard #fx-savebar .fx-save{padding:6px 16px}
 #fx-savebar .fx-save{padding:8px 18px}
 #fx-savebar .fx-save:disabled,.fx-save-m:disabled{opacity:.6;cursor:wait}
 .sticky-bar{top:52px}

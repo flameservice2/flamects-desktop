@@ -591,6 +591,13 @@ a{color:var(--fl2)}
 .lc-sec summary{cursor:pointer;display:flex;align-items:center;gap:8px}
 /* ---- Dashboard (dx) ---- */
 .dx{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+/* Dashboard only: a tighter top (company banner, gaps) so the figures sit higher. */
+body.pg-dashboard #main{padding-top:12px}
+body.pg-dashboard #main>.app-header{padding:7px 16px}
+body.pg-dashboard #main>.app-header .app-header-logo-img{width:34px;height:34px}
+body.pg-dashboard #main>.app-header .app-header-name{font-size:15.5px}
+body.pg-dashboard #main>.app-header .app-header-tag{font-size:10px;margin-top:1px}
+body.pg-dashboard .dx{gap:10px;margin-top:10px}
 .dx-anim>*{animation:dxUp .6s cubic-bezier(.2,.7,.2,1) both}
 .dx-anim>*:nth-child(2){animation-delay:.07s} .dx-anim>*:nth-child(3){animation-delay:.14s} .dx-anim>*:nth-child(4){animation-delay:.21s}
 @keyframes dxUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -2868,6 +2875,7 @@ function render(){
   buildNav();
   $('#main').style.paddingTop = '';
   $('#main').classList.toggle('page-wide', PAGE==='ledger' || PAGE==='fuel' || PAGE==='timesheet');
+  document.body.classList.toggle('pg-dashboard', PAGE==='dashboard');   // the dashboard hides "Last saved … by …"
   const fn = ({dashboard:rDashboard, enquiries:rEnquiries, bookings:rBookings, contacts:rContacts,
     ledger:rLedger, trialbalance:rTrialBalance, detailedtb:rDetailedTrialBalance, tbchart:rTBChartOfAccounts, placcount:rProfitLossAccount, cashflow:rCashFlow, arcostcentre:rReceivableAging, plsummary:rPLSummary, costexpense:rCostExpenseReports, quotations:rQuotations, invoices:rInvoices, receipts:rReceipts, payments:rPayments, balancesheet:rBalanceSheet,
     followups:rFollowups, reminders:rReminders, users:rUsers, settings:rSettings, mastercode:rMasterCode, masteredit:rMasterEdit, pendingapproval:rPendingApproval, fuel:rFuel, timesheet:rTimeSheet, letterhead:rLetterHead, advance:rAdvance, coverletter:rCoverLetter})[PAGE] || rDashboard;
