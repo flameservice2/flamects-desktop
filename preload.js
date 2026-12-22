@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('flameDesktop', {
   savePdf: (name) => ipcRenderer.invoke('flame:save-pdf', String(name || '')),
+  print: () => ipcRenderer.invoke('flame:print'),
   showFile: (file) => ipcRenderer.invoke('flame:show-file', String(file || '')),
   checkForUpdates: () => ipcRenderer.invoke('flame:update-check'),
   restartToUpdate: () => ipcRenderer.invoke('flame:update-restart'),

@@ -16,6 +16,17 @@ function registerShareIpc(ipcMain, { app, shell, isTrusted }) {
     await fs.promises.writeFile(file, data);
     return file;
   });
+  // Printing (also "Microsoft Print to PDF") with background colours on, so
+  // the coloured header and footer bands of invoices and quotations always
+  // print. window.print() leaves "Background graphics" to the printer
+  // settings, which can drop them.
+  ipcMain.handle('flame:print', (e) => {
+    if (isTrusted && !isTrusted(e.sender)) return false;
+    return new Promise((resolve) => {
+      try { e.sender.print({ silent: false, printBackground: true }, (ok) => resolve(!!ok)); }
+      catch (err) { resolve(false); }
+    });
+  });
   ipcMain.handle('flame:show-file', (e, p) => {
     if (isTrusted && !isTrusted(e.sender)) return false;
     const file = path.normalize(String(p || ''));

@@ -2588,6 +2588,18 @@ function exportPDF(title, cols, rows, foot, attachSeal){
 function sealCheckboxHTML(id, checked){
   return '<label class="tiny" style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="'+id+'" style="width:auto"'+(checked?' checked':'')+'> Attach company seal when printed</label>';
 }
+// Desktop app: print through the app so background colours (the header and
+// footer bands) always print, whatever the printer's settings say.
+if(window.flameDesktop && typeof window.flameDesktop.print === 'function'){
+  window.print = function(){
+    let fired = false; const mark = ()=>{ fired = true; };
+    window.addEventListener('afterprint', mark, {once:true});
+    window.flameDesktop.print().catch(()=>{}).then(()=>{
+      window.removeEventListener('afterprint', mark);
+      if(!fired) window.dispatchEvent(new Event('afterprint'));
+    });
+  };
+}
 function printDoc(html, landscape, opts){
   $('#print-area').innerHTML = html;
   const marg = (opts && opts.margin) || ONE_PAGE_MARGIN_MM;
