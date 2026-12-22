@@ -5587,6 +5587,11 @@ function showInvoiceBreakup(title, rows){
     $('#modal-root').classList.remove('open'); invoiceForm(v);
   });
 }
+// Net balance = debit − credit, shown the accounting way: "1,234.00 Dr" or
+// "1,234.00 Cr" (0.00 when it nets to nothing). Excel gets the signed number.
+function netBal(d, c){ const v = (d||0) - (c||0); return Math.abs(v) < 0.005 ? 0 : v; }
+function netFmt(d, c){ const v = netBal(d, c); return v ? fmt(Math.abs(v))+(v>0?' Dr':' Cr') : fmt(0); }
+function netTd(d, c, style){ const v = netBal(d, c); return '<td class="r num" style="white-space:nowrap;'+(v>0?'color:var(--bad);':v<0?'color:var(--ok);':'')+(style||'')+'">'+netFmt(d, c)+'</td>'; }
 function rTrialBalance(m){
   const mcGroups = S.masterCodes.filter(g=>g.catNo || g.financial || g.category).slice()
     .sort((a,b)=>(a.code||'').localeCompare(b.code||'', undefined, {numeric:true}));
@@ -5646,10 +5651,10 @@ function rTrialBalance(m){
       '<td class="num code">'+esc(r.sub)+'</td>'+
       '<td>'+esc(r.subName)+'</td>'+
       '<td class="r num" style="color:var(--bad)">'+(r.debit?fmt(r.debit):'')+'</td>'+
-      '<td class="r num" style="color:var(--ok)">'+(r.credit?fmt(r.credit):'')+'</td></tr>').join('');
-    $('#tb-list').innerHTML = tbl([{t:'Main Code',cls:'code'},'Main Code Name','Main Category',{t:'Sub Code',cls:'code'},'Sub Code Name',{t:'Debit',r:1},{t:'Credit',r:1}],
-      rowsHTML || emptyRow(7,'No ledger transactions match this filter.'),
-      '<tr><td colspan="5">Totals</td><td class="r num">'+fmt(d.totalDebit)+'</td><td class="r num">'+fmt(d.totalCredit)+'</td></tr>',
+      '<td class="r num" style="color:var(--ok)">'+(r.credit?fmt(r.credit):'')+'</td>'+netTd(r.debit, r.credit)+'</tr>').join('');
+    $('#tb-list').innerHTML = tbl([{t:'Main Code',cls:'code'},'Main Code Name','Main Category',{t:'Sub Code',cls:'code'},'Sub Code Name',{t:'Debit',r:1},{t:'Credit',r:1},{t:'Net Balance',r:1}],
+      rowsHTML || emptyRow(8,'No ledger transactions match this filter.'),
+      '<tr><td colspan="5">Totals</td><td class="r num">'+fmt(d.totalDebit)+'</td><td class="r num">'+fmt(d.totalCredit)+'</td>'+netTd(d.totalDebit, d.totalCredit)+'</tr>',
       {maxHeight:'62vh'});
     $$('#tb-list [data-view]').forEach(x=>x.onclick=()=>{
       const [main,sub] = x.dataset.view.split('|');
@@ -5666,16 +5671,16 @@ function rTrialBalance(m){
   $('#tb-seal').onchange = e=>{ tbSeal=e.target.checked; };
   $('#tb-x').onclick = ()=>{
     const d = data();
-    exportXLSX('Flame_Trial_Balance.xlsx',[{name:'Trial Balance', rows:[['Main Code','Main Code Name','Main Category','Sub Code','Sub Code Name','Debit','Credit'],
-      ...d.list.map(r=>[r.main,r.mainName,r.category,r.sub,r.subName,r.debit||0,r.credit||0]),
-      ['','','','','Totals',d.totalDebit,d.totalCredit]]}]);
+    exportXLSX('Flame_Trial_Balance.xlsx',[{name:'Trial Balance', rows:[['Main Code','Main Code Name','Main Category','Sub Code','Sub Code Name','Debit','Credit','Net Balance (Dr − Cr)'],
+      ...d.list.map(r=>[r.main,r.mainName,r.category,r.sub,r.subName,r.debit||0,r.credit||0,netBal(r.debit,r.credit)]),
+      ['','','','','Totals',d.totalDebit,d.totalCredit,netBal(d.totalDebit,d.totalCredit)]]}]);
   };
   $('#tb-p').onclick = ()=>{
     const d = data();
     exportPDF('Trial Balance'+(tbFrom||tbTo?' '+(tbFrom||'start')+' to '+(tbTo||'date'):''),
-      ['Main Code','Main Code Name','Main Category','Sub Code','Sub Code Name','Debit','Credit'],
-      d.list.map(r=>[r.main,r.mainName,r.category,r.sub,r.subName,r.debit?fmt(r.debit):'',r.credit?fmt(r.credit):'']),
-      ['','','','','Totals',fmt(d.totalDebit),fmt(d.totalCredit)], tbSeal);
+      ['Main Code','Main Code Name','Main Category','Sub Code','Sub Code Name','Debit','Credit','Net Balance'],
+      d.list.map(r=>[r.main,r.mainName,r.category,r.sub,r.subName,r.debit?fmt(r.debit):'',r.credit?fmt(r.credit):'',netFmt(r.debit,r.credit)]),
+      ['','','','','Totals',fmt(d.totalDebit),fmt(d.totalCredit),netFmt(d.totalDebit,d.totalCredit)], tbSeal);
   };
 }
 
@@ -5757,10 +5762,10 @@ function rDetailedTrialBalance(m){
     const rowsHTML = d.list.map(r=>'<tr class="row" data-view="'+r.main+'|'+r.sub+'" style="cursor:pointer">'+codeCells([r.main,r.sub])+
       '<td>'+esc(trialBalanceAccountLabel([r.main,r.sub]))+'</td>'+
       '<td class="r num" style="color:var(--bad)">'+fmt(r.debit)+'</td>'+
-      '<td class="r num" style="color:var(--ok)">'+fmt(r.credit)+'</td></tr>').join('');
-    $('#dtb-list').innerHTML = tbl([{t:'Main Code',cls:'code'},{t:'Sub Code',cls:'code'},'Account',{t:'Debit',r:1},{t:'Credit',r:1}],
-      rowsHTML || emptyRow(5,'No accounts match this filter.'),
-      '<tr><td colspan="3">Totals</td><td class="r num">'+fmt(d.totalDebit)+'</td><td class="r num">'+fmt(d.totalCredit)+'</td></tr>',
+      '<td class="r num" style="color:var(--ok)">'+fmt(r.credit)+'</td>'+netTd(r.debit, r.credit)+'</tr>').join('');
+    $('#dtb-list').innerHTML = tbl([{t:'Main Code',cls:'code'},{t:'Sub Code',cls:'code'},'Account',{t:'Debit',r:1},{t:'Credit',r:1},{t:'Net Balance',r:1}],
+      rowsHTML || emptyRow(6,'No accounts match this filter.'),
+      '<tr><td colspan="3">Totals</td><td class="r num">'+fmt(d.totalDebit)+'</td><td class="r num">'+fmt(d.totalCredit)+'</td>'+netTd(d.totalDebit, d.totalCredit)+'</tr>',
       {maxHeight:'62vh'});
     $$('#dtb-list [data-view]').forEach(x=>x.onclick=()=>{
       const [main,sub] = x.dataset.view.split('|');
@@ -5778,16 +5783,16 @@ function rDetailedTrialBalance(m){
   $('#dtb-seal').onchange = e=>{ dtbSeal=e.target.checked; };
   $('#dtb-x').onclick = ()=>{
     const d = filteredData();
-    exportXLSX('Flame_Detailed_Trial_Balance.xlsx',[{name:'Detailed Trial Balance', rows:[['Main Code','Sub Code','Account','Debit','Credit'],
-      ...d.list.map(r=>[r.main,r.sub,trialBalanceAccountLabel([r.main,r.sub]),r.debit||0,r.credit||0]),
-      ['','','Totals',d.totalDebit,d.totalCredit]]}]);
+    exportXLSX('Flame_Detailed_Trial_Balance.xlsx',[{name:'Detailed Trial Balance', rows:[['Main Code','Sub Code','Account','Debit','Credit','Net Balance (Dr − Cr)'],
+      ...d.list.map(r=>[r.main,r.sub,trialBalanceAccountLabel([r.main,r.sub]),r.debit||0,r.credit||0,netBal(r.debit,r.credit)]),
+      ['','','Totals',d.totalDebit,d.totalCredit,netBal(d.totalDebit,d.totalCredit)]]}]);
   };
   $('#dtb-p').onclick = ()=>{
     const d = filteredData();
     exportPDF('Detailed Trial Balance'+(dtbFrom||dtbTo?' '+(dtbFrom||'start')+' to '+(dtbTo||'date'):''),
-      ['Main Code','Sub Code','Account','Debit','Credit'],
-      d.list.map(r=>[r.main,r.sub,trialBalanceAccountLabel([r.main,r.sub]),fmt(r.debit),fmt(r.credit)]),
-      ['','','Totals',fmt(d.totalDebit),fmt(d.totalCredit)], dtbSeal);
+      ['Main Code','Sub Code','Account','Debit','Credit','Net Balance'],
+      d.list.map(r=>[r.main,r.sub,trialBalanceAccountLabel([r.main,r.sub]),fmt(r.debit),fmt(r.credit),netFmt(r.debit,r.credit)]),
+      ['','','Totals',fmt(d.totalDebit),fmt(d.totalCredit),netFmt(d.totalDebit,d.totalCredit)], dtbSeal);
   };
 }
 
@@ -5897,25 +5902,25 @@ function rTBChartOfAccounts(m){
             '<td class="num code">'+esc(r.sub)+'</td>'+
             '<td>'+esc(r.subName)+'</td>'+
             '<td class="r num" style="color:var(--bad)">'+fmt(r.debit)+'</td>'+
-            '<td class="r num" style="color:var(--ok)">'+fmt(r.credit)+'</td></tr>';
+            '<td class="r num" style="color:var(--ok)">'+fmt(r.credit)+'</td>'+netTd(r.debit, r.credit)+'</tr>';
         }).join('');
-        catHTML += '<tr><td colspan="7" style="background:var(--paper);font-weight:600;padding:8px 10px">'+esc(category)+'</td></tr>'+
+        catHTML += '<tr><td colspan="8" style="background:var(--paper);font-weight:600;padding:8px 10px">'+esc(category)+'</td></tr>'+
           rowsHTML+
           '<tr><td colspan="5" class="r" style="font-weight:600;border-top:1px solid var(--line)">Subtotal — '+esc(category)+'</td>'+
           '<td class="r num" style="font-weight:600;border-top:1px solid var(--line)">'+fmt(catDebit)+'</td>'+
-          '<td class="r num" style="font-weight:600;border-top:1px solid var(--line)">'+fmt(catCredit)+'</td></tr>';
+          '<td class="r num" style="font-weight:600;border-top:1px solid var(--line)">'+fmt(catCredit)+'</td>'+netTd(catDebit, catCredit, 'font-weight:600;border-top:1px solid var(--line)')+'</tr>';
         finDebit += catDebit; finCredit += catCredit;
       });
-      bodyHTML += '<tr><td colspan="7" style="background:var(--ink);color:#fff;font-weight:700;padding:9px 10px">'+esc(financial)+'</td></tr>'+
+      bodyHTML += '<tr><td colspan="8" style="background:var(--ink);color:#fff;font-weight:700;padding:9px 10px">'+esc(financial)+'</td></tr>'+
         catHTML+
         '<tr><td colspan="5" class="r" style="font-weight:700;border-top:2px solid var(--ink)">Total — '+esc(financial)+'</td>'+
         '<td class="r num" style="font-weight:700;border-top:2px solid var(--ink)">'+fmt(finDebit)+'</td>'+
-        '<td class="r num" style="font-weight:700;border-top:2px solid var(--ink)">'+fmt(finCredit)+'</td></tr>';
+        '<td class="r num" style="font-weight:700;border-top:2px solid var(--ink)">'+fmt(finCredit)+'</td>'+netTd(finDebit, finCredit, 'font-weight:700;border-top:2px solid var(--ink)')+'</tr>';
     });
 
-    $('#tbc-list').innerHTML = tbl([{t:'Main Code',cls:'code'},'Main Code Name','Main Category',{t:'Sub Code',cls:'code'},'Sub Code Name',{t:'Debit',r:1},{t:'Credit',r:1}],
-      bodyHTML || emptyRow(7,'No accounts match this filter.'),
-      '<tr><td colspan="5">Grand Totals</td><td class="r num">'+fmt(totalDebit)+'</td><td class="r num">'+fmt(totalCredit)+'</td></tr>',
+    $('#tbc-list').innerHTML = tbl([{t:'Main Code',cls:'code'},'Main Code Name','Main Category',{t:'Sub Code',cls:'code'},'Sub Code Name',{t:'Debit',r:1},{t:'Credit',r:1},{t:'Net Balance',r:1}],
+      bodyHTML || emptyRow(8,'No accounts match this filter.'),
+      '<tr><td colspan="5">Grand Totals</td><td class="r num">'+fmt(totalDebit)+'</td><td class="r num">'+fmt(totalCredit)+'</td>'+netTd(totalDebit, totalCredit)+'</tr>',
       {maxHeight:'68vh'});
     $$('#tbc-list [data-view]').forEach(x=>x.onclick=()=>{
       const [main,sub] = x.dataset.view.split('|');
@@ -5934,23 +5939,23 @@ function rTBChartOfAccounts(m){
   $('#tbc-x').onclick = ()=>{
     const rows = filteredRows();
     const finMap = grouped(rows);
-    const out = [['Financial','Main Code','Main Code Name','Main Category','Sub Code','Sub Code Name','Debit','Credit']];
+    const out = [['Financial','Main Code','Main Code Name','Main Category','Sub Code','Sub Code Name','Debit','Credit','Net Balance (Dr − Cr)']];
     let totalDebit=0, totalCredit=0;
     finMap.forEach((catMap, financial)=>{
       let finDebit=0, finCredit=0;
       catMap.forEach((catRows, category)=>{
         let catDebit=0, catCredit=0;
         catRows.forEach(r=>{
-          out.push([financial, r.main, r.mainName, category, r.sub, r.subName, r.debit||0, r.credit||0]);
+          out.push([financial, r.main, r.mainName, category, r.sub, r.subName, r.debit||0, r.credit||0, netBal(r.debit, r.credit)]);
           catDebit += r.debit; catCredit += r.credit;
         });
-        out.push(['','','','','','Subtotal — '+category, catDebit, catCredit]);
+        out.push(['','','','','','Subtotal — '+category, catDebit, catCredit, netBal(catDebit, catCredit)]);
         finDebit += catDebit; finCredit += catCredit;
       });
-      out.push(['','','','','','Total — '+financial, finDebit, finCredit]);
+      out.push(['','','','','','Total — '+financial, finDebit, finCredit, netBal(finDebit, finCredit)]);
       totalDebit += finDebit; totalCredit += finCredit;
     });
-    out.push(['','','','','','Grand Totals', totalDebit, totalCredit]);
+    out.push(['','','','','','Grand Totals', totalDebit, totalCredit, netBal(totalDebit, totalCredit)]);
     exportXLSX('Flame_TB_Chart_Of_Accounts.xlsx',[{name:'TB Chart of Accounts', rows: out}]);
   };
   $('#tbc-p').onclick = ()=>{
@@ -5959,25 +5964,25 @@ function rTBChartOfAccounts(m){
     const body = [];
     let totalDebit=0, totalCredit=0;
     finMap.forEach((catMap, financial)=>{
-      body.push(['— '+financial.toUpperCase()+' —', '', '', '', '', '', '']);
+      body.push(['— '+financial.toUpperCase()+' —', '', '', '', '', '', '', '']);
       let finDebit=0, finCredit=0;
       catMap.forEach((catRows, category)=>{
-        body.push(['  '+category, '', '', '', '', '', '']);
+        body.push(['  '+category, '', '', '', '', '', '', '']);
         let catDebit=0, catCredit=0;
         catRows.forEach(r=>{
-          body.push([r.main, r.mainName, category, r.sub, r.subName, fmt(r.debit), fmt(r.credit)]);
+          body.push([r.main, r.mainName, category, r.sub, r.subName, fmt(r.debit), fmt(r.credit), netFmt(r.debit, r.credit)]);
           catDebit += r.debit; catCredit += r.credit;
         });
-        body.push(['', '', '', '', 'Subtotal — '+category, fmt(catDebit), fmt(catCredit)]);
+        body.push(['', '', '', '', 'Subtotal — '+category, fmt(catDebit), fmt(catCredit), netFmt(catDebit, catCredit)]);
         finDebit += catDebit; finCredit += catCredit;
       });
-      body.push(['', '', '', '', 'Total — '+financial, fmt(finDebit), fmt(finCredit)]);
+      body.push(['', '', '', '', 'Total — '+financial, fmt(finDebit), fmt(finCredit), netFmt(finDebit, finCredit)]);
       totalDebit += finDebit; totalCredit += finCredit;
     });
     exportPDF('TB Chart of Accounts'+(tbcFrom||tbcTo?' '+(tbcFrom||'start')+' to '+(tbcTo||'date'):''),
-      ['Main Code','Main Code Name','Main Category','Sub Code','Sub Code Name','Debit','Credit'],
+      ['Main Code','Main Code Name','Main Category','Sub Code','Sub Code Name','Debit','Credit','Net Balance'],
       body,
-      ['','','','','Grand Totals',fmt(totalDebit),fmt(totalCredit)], tbcSeal);
+      ['','','','','Grand Totals',fmt(totalDebit),fmt(totalCredit),netFmt(totalDebit,totalCredit)], tbcSeal);
   };
 }
 
