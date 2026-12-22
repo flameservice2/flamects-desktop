@@ -2913,7 +2913,7 @@ const MOBILE_FIN_PAGES = new Set(['ledger','trialbalance','balancesheet','detail
 function render(){
   buildNav();
   $('#main').style.paddingTop = '';
-  $('#main').classList.toggle('page-wide', PAGE==='ledger' || PAGE==='fuel' || PAGE==='timesheet');
+  $('#main').classList.toggle('page-wide', ['ledger','fuel','timesheet','trialbalance','balancesheet','detailedtb'].includes(PAGE));
   document.body.classList.toggle('pg-dashboard', PAGE==='dashboard');   // the dashboard hides "Last saved … by …"
   const fn = ({dashboard:rDashboard, enquiries:rEnquiries, bookings:rBookings, contacts:rContacts,
     ledger:rLedger, trialbalance:rTrialBalance, detailedtb:rDetailedTrialBalance, tbchart:rTBChartOfAccounts, placcount:rProfitLossAccount, cashflow:rCashFlow, arcostcentre:rReceivableAging, plsummary:rPLSummary, costexpense:rCostExpenseReports, quotations:rQuotations, invoices:rInvoices, receipts:rReceipts, payments:rPayments, balancesheet:rBalanceSheet,
