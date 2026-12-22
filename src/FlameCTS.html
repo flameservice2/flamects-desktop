@@ -7391,7 +7391,8 @@ function printQuotation(q, opts){
   const tot = q.items.reduce((a,i)=>a+i.qty*(i.days||1)*i.rate,0);
   // Per-quotation print options (ticked on the quotation form).
   const qtnDesc = i => { const d = qtnText(i.desc); return q.boldItems ? '<b style="text-decoration:underline">'+esc(d)+'</b>' : esc(d); };
-  printDoc('<div class="doc qtnp pinfoot">'+
+  // Same page design as the invoice: thin orange frame, narrow even margins.
+  printDoc('<div class="pframe" aria-hidden="true"></div><div class="doc qtnp pinfoot framed">'+
     letterBandTop()+
     '<div class="doc-title" style="text-align:right;margin:0 0 16px"><b>QUOTATION</b><div>'+esc(q.no)+'</div><div>Date: '+fdate(q.date)+'</div></div>'+
     '<p style="margin:16px 0"><b>Quotation for:</b> '+esc(qtnText(q.company))+(qtnText(q.attn)?' — Attn: '+esc(qtnText(q.attn)):'')+'</p>'+
@@ -7407,7 +7408,7 @@ function printQuotation(q, opts){
     '</div>'+
     sigBlock(q.attachSeal, q.attachSign)+
     '<div class="pin-gap" style="flex-basis:4px"></div>'+letterBandFoot()+
-    '</div>', false, {onePage:true, noPrint:!!(opts&&opts.noPrint)});
+    '</div>', false, {onePage:true, margin:PFRAME_MARGIN_MM, noPrint:!!(opts&&opts.noPrint)});
 }
 // The header and footer bands printed on a quotation, shared with the
 // Business / Letter Head page so both always carry the same design.
