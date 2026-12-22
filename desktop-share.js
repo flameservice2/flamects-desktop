@@ -20,10 +20,12 @@ function registerShareIpc(ipcMain, { app, shell, isTrusted }) {
   // the coloured header and footer bands of invoices and quotations always
   // print. window.print() leaves "Background graphics" to the printer
   // settings, which can drop them.
-  ipcMain.handle('flame:print', (e) => {
+  ipcMain.handle('flame:print', (e, o) => {
     if (isTrusted && !isTrusted(e.sender)) return false;
+    // Always A4 (a printer set to Letter otherwise shrinks and shifts the page).
+    const landscape = !!(o && o.landscape);
     return new Promise((resolve) => {
-      try { e.sender.print({ silent: false, printBackground: true }, (ok) => resolve(!!ok)); }
+      try { e.sender.print({ silent: false, printBackground: true, pageSize: 'A4', landscape }, (ok) => resolve(!!ok)); }
       catch (err) { resolve(false); }
     });
   });

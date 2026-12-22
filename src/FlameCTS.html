@@ -528,6 +528,7 @@ a{color:var(--fl2)}
 #main{margin-left:236px;padding:26px 30px 60px;max-width:1280px}
 #main.page-wide{max-width:none}
 .app-header{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(90deg,#e8611f 0%,#7a3210 42%,#000 68%,#000 100%);border-radius:var(--r);box-shadow:0 2px 4px rgba(33,26,20,.14),0 12px 28px rgba(33,26,20,.2);padding:14px 20px;margin-bottom:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.app-header>.band-bg{display:none}
 .app-header-logo-img{flex:none;width:56px;height:56px;object-fit:contain;display:block;position:relative;z-index:1}
 .lh-sheet{background:#fff;color:#111;width:100%;max-width:210mm;min-height:297mm;margin:0 auto 24px;padding:8mm;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 4px rgba(33,26,20,.08),0 14px 34px rgba(33,26,20,.14);display:flex;flex-direction:column}
 .lh-sheet .app-header{box-shadow:none}
@@ -1096,6 +1097,13 @@ table.tbl.mc-tbl td.mc-act .btn.sm{padding:3px 9px;font-size:11.5px}
   body>*{display:none!important}
   body{background:#fff}
   #print-area{display:block!important;font-size:12.5px;color:#111}
+  /* Header / footer bands on paper: the colour comes from a picture
+     (.band-bg) instead of a CSS gradient, and no shadows. Some Windows
+     printers and "Adobe PDF" drop gradients and shadows, which left the
+     bands white with white text. */
+  #print-area .app-header{box-shadow:none!important;background:#140b06}
+  #print-area .app-header-name{text-shadow:none}
+  #print-area .app-header>.band-bg{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
   .doc{max-width:190mm;margin:0 auto;padding:6mm 0}
   .doc.landscape{max-width:281mm;padding:2mm 0}
   .doc.qtnp{max-width:none;padding:0}
@@ -2594,14 +2602,33 @@ if(window.flameDesktop && typeof window.flameDesktop.print === 'function'){
   window.print = function(){
     let fired = false; const mark = ()=>{ fired = true; };
     window.addEventListener('afterprint', mark, {once:true});
-    window.flameDesktop.print().catch(()=>{}).then(()=>{
+    const sty = document.getElementById('print-orientation');
+    const landscape = !!(sty && /landscape/.test(sty.textContent));
+    window.flameDesktop.print({landscape}).catch(()=>{}).then(()=>{
       window.removeEventListener('afterprint', mark);
       if(!fired) window.dispatchEvent(new Event('afterprint'));
     });
   };
 }
+// The band colours as a picture (same stops as .app-header's gradient).
+let BAND_BG = '';
+function bandBgURL(){
+  if(BAND_BG) return BAND_BG;
+  try{
+    const c = document.createElement('canvas'); c.width = 1200; c.height = 4;
+    const g = c.getContext('2d'), gr = g.createLinearGradient(0,0,1200,0);
+    gr.addColorStop(0,'#e8611f'); gr.addColorStop(.42,'#7a3210'); gr.addColorStop(.68,'#000'); gr.addColorStop(1,'#000');
+    g.fillStyle = gr; g.fillRect(0,0,1200,4); BAND_BG = c.toDataURL('image/png');
+  }catch(e){ BAND_BG = ''; }
+  return BAND_BG;
+}
 function printDoc(html, landscape, opts){
   $('#print-area').innerHTML = html;
+  const bg = bandBgURL();
+  if(bg) document.querySelectorAll('#print-area .app-header').forEach(h=>{
+    if(h.querySelector(':scope>.band-bg')) return;
+    const im = document.createElement('img'); im.className = 'band-bg'; im.alt = ''; im.src = bg; h.insertBefore(im, h.firstChild);
+  });
   const marg = (opts && opts.margin) || ONE_PAGE_MARGIN_MM;
   let sty = $('#print-orientation');
   // One-page documents (invoices, vouchers, quotations, letters, time
